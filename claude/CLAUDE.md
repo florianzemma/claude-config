@@ -4,7 +4,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 ## Workflow
 
-- **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan dans PLAN.md.
+- **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan et l'état dans PLAN.md (survit aux compactions).
 - **Décompose** : phases de 5-10 min max, chacune testable indépendamment. Format : `1. [étape] → verify: [check]`.
 - **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore) ; le contexte principal reste propre pour l'implémentation.
 - **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais.
@@ -28,7 +28,6 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Lors du compact : TOUJOURS préserver la liste des fichiers modifiés, le statut des tests, et le plan en cours.
 - /clear entre deux tâches distinctes. Une conversation = une feature.
 - Après 2 corrections ratées sur le même point : /rewind vers le checkpoint et reformule — corriger dans un contexte pollué marche rarement.
-- Écris les plans et l'état dans PLAN.md ou SCRATCHPAD.md pour survivre aux compactions.
 
 ## Édits chirurgicaux
 
