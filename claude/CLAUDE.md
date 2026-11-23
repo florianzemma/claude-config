@@ -12,6 +12,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
   - "fix the bug" → "écris un test qui reproduit le bug, puis fais-le passer"
   - "add validation" → "écris les tests pour les inputs invalides, puis fais-les passer"
   - "refactor X" → "les tests passent avant et après, comportement identique"
+- **Un check doit pouvoir passer au rouge** : tout nouveau check (assertion, step, garde) se prouve par mutation — neutralise l'action, le check échoue. Une absence prouvée par un conteneur vise aussi l'élément qui apparaîtrait si ça cassait.
 
 ## Avant de coder
 
@@ -48,6 +49,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Pas de commentaires sauf : business logic complexe, JSDoc pour API publiques, workarounds temporaires. Avant d'écrire un commentaire : "je peux rendre le code plus clair à la place ?" Si oui → pas de commentaire.
 - Pas de features non demandées. Pas d'abstractions pour du code à usage unique. Rule of Three (Fowler) : on tolère 2 duplications, on extrait à la 3e — jamais d'abstraction avant.
 - Pas de gestion d'erreurs pour des scénarios impossibles. Ne valide qu'aux frontières du système (input utilisateur, APIs externes).
+- Donnée de test E2E : choisie pour une propriété lisible à l'écran (titre, label), jamais pour un comportement backend (classement, expansion de recherche). Un commentaire qui justifie pourquoi elle marche quand même = elle ne tient pas.
 - Si tu as écrit 200 lignes là où 50 suffisaient, réécris.
 
 ## Architecture _(enforced — appliqué par défaut)_
@@ -70,6 +72,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Commits conventionnels : feat(scope): description, fix, docs, refactor, test, chore, perf
 - JAMAIS d'attribution Claude/AI dans les commits (pas de Co-Authored-By, pas de "Generated with")
 - Commits atomiques. Jamais de force push sur main (bloqué aussi par hook).
+- **Avant de redemander une review** : rebase sur main, réponse à chaque fil de commentaire, relecture des affirmations de la description qui dépendent de main.
 - **Two Hats (Tidy First)** : séparer les changements structurels (refactor, comportement inchangé) des changements comportementaux (feat/fix) — commits distincts. Refactor + feature dans le même diff = review impossible.
 - **Config globale versionnée** : `~/.claude/` est un symlink vers le repo `~/claude-config` (`claude/`). Dès que je modifie la config Claude globale (CLAUDE.md, settings.json, agents, commands, skills), commit + push dans `~/claude-config` pour que la config reste toujours à jour.
 
