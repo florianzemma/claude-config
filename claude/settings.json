@@ -40,7 +40,8 @@
       "Read(**/.npmrc)",
       "Read(**/.netrc)",
       "Read(**/credentials)",
-      "Read(**/credentials.*)"
+      "Read(**/credentials.*)",
+      "Read(//proc/**)"
     ]
   },
   "hooks": {
@@ -51,6 +52,10 @@
           {
             "type": "command",
             "command": "command -v jq >/dev/null 2>&1 || { echo \"BLOQUE : hook de securite inoperant, jq introuvable\" >&2; exit 2; }\nCMD=$(jq -r '.tool_input.command // empty')\nBLOCKED=0\nREASON=\"\"\n\n# Commandes destructives interdites\nif echo \"$CMD\" | grep -qE 'rm\\s+-rf|DROP\\s+TABLE|TRUNCATE\\s+TABLE|curl\\s+.*\\|\\s*bash|curl\\s+.*\\|\\s*sh|git\\s+reset\\s+--hard'; then\n  BLOCKED=1; REASON=\"commande destructive\"\nfi\n\n# Force-push interdit sans --force-with-lease ; jamais vers main/master\nif echo \"$CMD\" | grep -qE 'git\\s+push' ; then\n  if echo \"$CMD\" | grep -qE '(--force([^-]|$)|\\s-f(\\s|$))' && ! echo \"$CMD\" | grep -q 'force-with-lease'; then\n    BLOCKED=1; REASON=\"force-push sans --force-with-lease\"\n  fi\n  if echo \"$CMD\" | grep -qE 'git\\s+push\\s+[^ ]+\\s+(main|master)(\\s|$|:)'; then\n    BLOCKED=1; REASON=\"push direct vers main/master — passe par /create-pr\"\n  fi\nfi\n\n# Lecture de fichiers de secrets via shell interdite (.env.example/.sample/.template tolérés)\nif echo \"$CMD\" | grep -qE '(^|[|&; ])(cat|bat|less|more|head|tail|nl|xxd|od|strings|grep|rg|ack|awk|sed)([[:space:]]|$)'; then\n  if echo \"$CMD\" | grep -qE '\\.env([^.[:alnum:]]|$|\\.(local|production|prod|development|dev|staging|test))'; then BLOCKED=1; REASON=\"lecture de secrets\"; fi\n  if echo \"$CMD\" | grep -qE '(\\.pem|\\.key|id_rsa|id_ed25519|\\.p12|\\.pfx|\\.npmrc|\\.netrc|secrets\\.[a-z]+)([^.[:alnum:]]|$)'; then BLOCKED=1; REASON=\"lecture de secrets\"; fi\nfi\n\nif [ \"$BLOCKED\" = \"1\" ]; then\n  echo \"BLOQUÉ ($REASON) : $CMD\" >&2\n  exit 2\nfi"
+          },
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || { echo \"BLOQUE : hook de securite inoperant, jq introuvable\" >&2; exit 2; }\nCMD=$(jq -r '.tool_input.command // empty')\nif echo \"$CMD\" | grep -q 'claude-review'; then\n  echo \"BLOQUÉ : le marqueur de review est écrit uniquement par le hook SubagentStop du @reviewer\" >&2\n  exit 2\nfi\necho \"$CMD\" | grep -qE '(^|[;&|[:space:]])(git[[:space:]]+push|gh[[:space:]]+pr[[:space:]]+create)([[:space:]]|$)' || exit 0\nGIT_DIR=$(git rev-parse --absolute-git-dir 2>/dev/null) || exit 0\nHEAD_SHA=$(git rev-parse HEAD 2>/dev/null) || exit 0\nBASE=\"\"\nfor BASE_REF in $(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null) origin/master origin/main; do\n  BASE=$(git merge-base HEAD \"$BASE_REF\" 2>/dev/null) && break\ndone\n[ -n \"$BASE\" ] || exit 0\nMAX_ADDED_LINES=400\nRISKY_PATHS='^\\.github/workflows/|(^|/)\\.agents/|(^|/)\\.claude/|(^|/)skills/|(^|/)agents/'\nADDED_LINES=$(git diff --numstat \"$BASE\"...HEAD | awk '{ total += $1 } END { print total + 0 }')\nRISKY_FILES=$(git diff --name-only \"$BASE\"...HEAD | grep -E \"$RISKY_PATHS\")\n[ -z \"$RISKY_FILES\" ] && [ \"$ADDED_LINES\" -le \"$MAX_ADDED_LINES\" ] && exit 0\n[ -f \"$GIT_DIR/claude-review/$HEAD_SHA\" ] && exit 0\necho \"BLOQUÉ : diff CI/agents/skills ou > $MAX_ADDED_LINES lignes ajoutées ($ADDED_LINES) sans @reviewer APPROVED sur $HEAD_SHA. Lance @reviewer (périmètre d'abord : ce code devrait-il exister ? qui le maintient ? un agent atteint-il un secret ?).\" >&2\nexit 2\n"
           }
         ]
       },
@@ -60,6 +65,10 @@
           {
             "type": "command",
             "command": "command -v jq >/dev/null 2>&1 || { echo \"BLOQUE : hook de securite inoperant, jq introuvable\" >&2; exit 2; }\nFILE=$(jq -r '.tool_input.file_path // .tool_input.path // empty')\nif [ -z \"$FILE\" ]; then exit 0; fi\nBASE=$(basename \"$FILE\")\ncase \"$BASE\" in\n  .env.example|.env.sample|.env.template|.env.dist) exit 0 ;;\nesac\ncase \"$BASE\" in\n  .env|.env.*|*.pem|*.key|id_rsa|id_dsa|id_ecdsa|id_ed25519|*.p12|*.pfx|secrets.*|.npmrc|.netrc)\n    echo \"BLOQUÉ : lecture de fichier de secrets interdite — $FILE (utiliser .env.example)\" >&2\n    exit 2\n    ;;\nesac"
+          },
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || { echo \"BLOQUE : hook de securite inoperant, jq introuvable\" >&2; exit 2; }\nFILE=$(jq -r '.tool_input.file_path // .tool_input.path // empty')\ncase \"$FILE\" in\n  /proc/*|/private/proc/*)\n    echo \"BLOQUÉ : lecture de /proc interdite (environ des process = secrets) — $FILE\" >&2\n    exit 2\n    ;;\nesac"
           }
         ]
       },
@@ -69,6 +78,10 @@
           {
             "type": "command",
             "command": "command -v jq >/dev/null 2>&1 || { echo \"BLOQUE : hook de securite inoperant, jq introuvable\" >&2; exit 2; }\nFILE=$(jq -r '.tool_input.file_path // .tool_input.path // empty')\nif [ -z \"$FILE\" ]; then exit 0; fi\nBASE=$(basename \"$FILE\")\ncase \"$BASE\" in\n  .env|.env.*)\n    case \"$BASE\" in .env.example|.env.sample|.env.template|.env.dist) exit 0 ;; esac\n    echo \"BLOQUÉ : écriture sur fichier .env interdite — $FILE\" >&2\n    exit 2\n    ;;\n  package-lock.json|pnpm-lock.yaml|yarn.lock)\n    echo \"BLOQUÉ : écriture sur lockfile interdite — modifier via le package manager uniquement\" >&2\n    exit 2\n    ;;\nesac\ncase \"$FILE\" in\n  */.git/*|.git/*)\n    echo \"BLOQUÉ : écriture dans .git interdite — $FILE\" >&2\n    exit 2\n    ;;\n  */node_modules/*|node_modules/*)\n    echo \"BLOQUÉ : écriture dans node_modules interdite — $FILE\" >&2\n    exit 2\n    ;;\nesac"
+          },
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || exit 0\nINPUT=$(cat)\nFILE=$(echo \"$INPUT\" | jq -r '.tool_input.file_path // empty')\ncase \"$FILE\" in\n  */.github/workflows/*.yml|*/.github/workflows/*.yaml|.github/workflows/*.yml|.github/workflows/*.yaml) ;;\n  *) exit 0 ;;\nesac\nNEW_CONTENT=$(echo \"$INPUT\" | jq -r '[.tool_input.content, .tool_input.new_string] | map(select(. != null)) | join(\"\\n\")')\nRESULTING_CONTENT=\"$(cat \"$FILE\" 2>/dev/null)\n$NEW_CONTENT\"\nAI_AGENT_PATTERN='claude[[:space:]]+-p|claude-code|cursor-agent|setup-cursor-cli|anthropic-ai/|codex[[:space:]]+exec|gemini[[:space:]]+-p'\necho \"$RESULTING_CONTENT\" | grep -qE \"$AI_AGENT_PATTERN\" || exit 0\necho \"$RESULTING_CONTENT\" | grep -qE 'secrets\\.' || exit 0\nREASON=\"Workflow avec agent IA ET secrets ($FILE). Les secrets ne doivent pas être dans l'env de l'agent : step/job séparé, l'agent ne reçoit que des fichiers. Confirme seulement si c'est le cas et validé par l'équipe.\"\njq -n --arg reason \"$REASON\" '{hookSpecificOutput: {hookEventName: \"PreToolUse\", permissionDecision: \"ask\", permissionDecisionReason: $reason}}'\n"
           }
         ]
       }
@@ -114,6 +127,17 @@
           {
             "type": "command",
             "command": "notify-send 'Claude Code' 'Attend ton input' 2>/dev/null || osascript -e 'display notification \"Claude Code attend ton input\" with title \"Claude Code\"' 2>/dev/null || true"
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "reviewer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || exit 0\nINPUT=$(cat)\n[ \"$(echo \"$INPUT\" | jq -r '.agent_type // empty')\" = \"reviewer\" ] || exit 0\nTRANSCRIPT=$(echo \"$INPUT\" | jq -r '.agent_transcript_path // empty')\nCWD=$(echo \"$INPUT\" | jq -r '.cwd // empty')\n[ -f \"$TRANSCRIPT\" ] && [ -n \"$CWD\" ] || exit 0\nLAST_OUTPUT=$(jq -rs '[.[] | select(.type == \"assistant\") | .message.content[]? | if .type == \"text\" then .text elif .type == \"tool_use\" and .name == \"SubagentHandback\" then .input.message else empty end] | last // \"\"' \"$TRANSCRIPT\")\nVERDICT=$(printf '%s\\n' \"$LAST_OUTPUT\" | grep -v '^[[:space:]]*$' | tail -n 1)\n[ \"$VERDICT\" = \"REVIEW_VERDICT: APPROVED\" ] || exit 0\nGIT_DIR=$(git -C \"$CWD\" rev-parse --absolute-git-dir 2>/dev/null) || exit 0\nHEAD_SHA=$(git -C \"$CWD\" rev-parse HEAD 2>/dev/null) || exit 0\nmkdir -p \"$GIT_DIR/claude-review\" && touch \"$GIT_DIR/claude-review/$HEAD_SHA\"\n"
           }
         ]
       }

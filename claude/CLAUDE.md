@@ -7,12 +7,14 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan et l'état dans PLAN.md (survit aux compactions).
 - **Décompose** : phases de 5-10 min max, chacune testable indépendamment. Format : `1. [étape] → verify: [check]`.
 - **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore) ; le contexte principal reste propre pour l'implémentation.
-- **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais.
+- **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais. Diff CI/agents/skills ou > 400 lignes : push et `gh pr create` bloqués par hook sans @reviewer APPROVED sur le HEAD. Brief du reviewer = demande d'origine + diff + repo de référence, jamais « design déjà décidé » ni mes justifications : le périmètre doit rester attaquable.
 - **Toujours un moyen de vérifier** : chaque tâche se termine par un check exécutable (test, build, diff). Avant de déclarer une tâche non-triviale terminée : skill `verify` — preuve exécutée, pas juste "les tests passent". Transforme la demande en critère vérifiable avant de coder :
-  - "fix the bug" → "écris un test qui reproduit le bug, puis fais-le passer"
+  - "fix the bug" → "écris un test qui reproduit le bug, vérifie qu'il échoue sans le fix, puis fais-le passer"
   - "add validation" → "écris les tests pour les inputs invalides, puis fais-les passer"
   - "refactor X" → "les tests passent avant et après, comportement identique"
 - **Un check doit pouvoir passer au rouge** : tout nouveau check (assertion, step, garde) se prouve par mutation — neutralise l'action, le check échoue. Une absence prouvée par un conteneur vise aussi l'élément qui apparaîtrait si ça cassait.
+- **Effort (`/effort`)** : low pour les échanges rapides dans la boucle · medium par défaut · high quand la vérification compte ou qu'il y a des edge cases cachés (sécurité, bug brownfield, review deep). Une boucle type : implémenter en medium, vérifier en high.
+- **Test flaky** : jamais de skip, de `sleep` ni de relance jusqu'au vert — un test flaky apprend à relancer au lieu de corriger. Trouve la root cause ; à défaut, supprime le test et écris pourquoi (commit ou issue).
 
 ## Avant de coder
 
@@ -22,6 +24,8 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Si une approche plus simple existe, dis-le. Pousse en arrière si c'est justifié.
 - Si tu bloques ou es confus, nomme le blocage — ne hallucine pas une solution.
 - Avant d'affirmer qu'un comportement existe déjà (« c'est déjà fait », « rien à faire ») : trace **tous** les chemins toi-même — ne conclus pas sur le résumé d'un seul subagent qui n'a vu qu'un chemin. Le code lu ≠ ce qui tourne (branche/version déployée). **Si ta conclusion contredit une observation directe de l'utilisateur sur l'app, son observation fait foi** : ré-investigue, ne défends pas ta lecture.
+- **CI / infra / outillage IA** : avant de concevoir, trouve le composant qui joue **le même rôle** (même workflow d'abord, puis le repo de référence), pas celui qui parle à la même API, et pars de sa forme : langage, découpage, nombre de fichiers. Un précédent cité se lit (déclencheur, contexte), il ne se suppose pas. Une protection ou un composant absent de ce modèle se justifie par un risque vérifié, sinon il n'existe pas. Nouveau runtime, nouveau mode d'auth ou secret exposé à un agent = décision d'équipe → demande + @architect, jamais tranché dans une PR.
+- **Porter un outil local en CI = le reconcevoir pour un contexte sans humain** : pas de « mode CI » par exceptions, pas de dépendance à un skill interactif, pas d'outil absent du runner (MCP, pbcopy). Une étape sautée ou en échec fait échouer le job — pas de dégradation silencieuse.
 
 ## Gestion du contexte
 
@@ -82,6 +86,8 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - **NE JAMAIS lire de fichier de secrets** : `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa`, `*.p12`, `credentials`, `secrets.*`, `.npmrc`/`.netrc`. Ni `cat`, ni `grep`, ni outil de lecture — risque de fuite de credentials dans le contexte/les logs.
 - Si la tâche exige de connaître **quelles** variables existent, lire `.env.example` (jamais `.env`). Si une valeur de secret est nécessaire, demander à l'utilisateur de l'injecter.
 - Jamais de secret hardcodé, jamais de secret écrit dans un commit, un log, ou une sortie. Bloqué aussi côté harness (`settings.json` : deny + hooks).
+- **Agent IA en CI : aucun secret dans l'env du process agent.** Une blacklist de chemins/commandes ne protège pas (`Read /proc/self/environ` passe). Les appels authentifiés (Jira, Slack, API) se font dans un step déterministe avant/après l'agent, idéalement un job séparé ; l'agent ne reçoit que des fichiers. Hook `ask` sur les workflows agent + secrets.
+- Sécurité d'un agent = allowlist minimale + zéro secret atteignable. Si l'allowlist exige des boucles ou des variantes d'écriture pour marcher, le design est mauvais : réduis le besoin, n'empile pas d'entrées.
 
 ## Design UI _(projets frontend uniquement — ignorer sinon)_
 

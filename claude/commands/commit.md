@@ -16,6 +16,7 @@ Process :
    - Types : feat, fix, refactor, test, docs, chore, perf, style
    - Description : temps présent, impératif, en anglais
    - Body optionnel si changement complexe (après une ligne vide)
+   - Trailer obligatoire `Verified: <preuve exécutée dans la session | none>` (cf. skill `commit-messages`) — jamais de preuve inventée
 4. Si rien n'est staged : proposer `git add -A` ou lister les fichiers pour choisir
 5. `git commit -m "message généré"`
 

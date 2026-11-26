@@ -36,6 +36,19 @@ type(scope): description
 - No period at the end
 - Scope is optional but helpful for large codebases
 
+## Verified trailer
+
+Every commit ends with a `Verified:` trailer saying how the change was proven to work. Why? Makes unverified commits queryable (`git log --grep='^Verified: none'`).
+
+```
+fix(cart): resolve quantity update race condition
+
+Verified: npm test + manual checkout flow in browser
+```
+
+- Use the evidence from the `verify` skill when it ran.
+- Nothing was exercised → `Verified: none` — honest beats invented. Docs-only commits: `Verified: none (docs)`.
+
 ## Examples
 
 ```
