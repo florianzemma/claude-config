@@ -21,6 +21,8 @@ SCRIPT = Path(__file__).parent / "claude/skills/pr-watch/pr-watch.sh"
 PR_HOST = "git.example.com"
 PR_URL = f"https://{PR_HOST}/acme/shop/pull/42"
 NOT_A_GITHUB_PR = "https://gitlab.example.com/x/y/-/merge_requests/1"
+PATH_TRAVERSAL_URLS = ["https://../../../pull/7", f"https://{PR_HOST}/../shop/pull/7", f"https://{PR_HOST}/acme/../pull/7"]
+CLOCK_SKEW_MARGIN_SECONDS = 60
 ME = "me"
 HEARTBEAT_ID = "hb_123"
 USAGE_ERROR = 64
@@ -97,7 +99,7 @@ FIXTURES = {
 }
 EXPECTED_ACTIVITY = {"c-alice-after", "r-alice-after", "r-approved-silent", "rc-alice-reply",
                      "rc-drafted-before-submitted-after"}
-FAILING_ENDPOINTS = [endpoint for endpoint in FIXTURES]
+FAILING_ENDPOINTS = list(FIXTURES)
 
 
 def run(workdir: Path, *args: str, failing_endpoint: str = "") -> subprocess.CompletedProcess[str]:
@@ -133,6 +135,9 @@ def unwatched_cases(workdir: Path) -> list[str]:
         failures.append("can-start sur une PR non veillée devrait réussir")
     if run(workdir, "start", PR_URL).returncode != USAGE_ERROR:
         failures.append("start sans ID de heartbeat devrait être refusé")
+    for url in PATH_TRAVERSAL_URLS:
+        if run(workdir, "can-start", url).returncode != USAGE_ERROR:
+            failures.append(f"une URL qui sort du dossier d'état devrait être refusée : {url}")
     return failures
 
 
@@ -143,7 +148,10 @@ def start_cases(workdir: Path) -> list[str]:
     failures = []
     right_after_start = run(workdir, "check", PR_URL)
     if right_after_start.returncode != 0 or json.loads(right_after_start.stdout)["activity"]:
-        failures.append("juste après start, l'activité antérieure ne doit pas remonter")
+        return ["juste après start, l'activité antérieure ne doit pas remonter"]
+    started_at = datetime.strptime(json.loads(right_after_start.stdout)["since"], "%Y-%m-%dT%H:%M:%SZ")
+    if datetime.now(timezone.utc).replace(tzinfo=None) - started_at < timedelta(seconds=CLOCK_SKEW_MARGIN_SECONDS - 5):
+        failures.append("start doit appliquer la marge d'horloge, comme check")
     if run(workdir, "ack", PR_URL, "pas-une-date").returncode != USAGE_ERROR:
         failures.append("ack avec une date invalide devrait être refusé")
     if run(workdir, "can-start", PR_URL).returncode != ALREADY_WATCHED:
