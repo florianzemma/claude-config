@@ -21,6 +21,7 @@ SCRIPT = Path(__file__).parent / "claude/skills/pr-watch/pr-watch.sh"
 PR_HOST = "git.example.com"
 PR_URL = f"https://{PR_HOST}/acme/shop/pull/42"
 NOT_A_GITHUB_PR = "https://gitlab.example.com/x/y/-/merge_requests/1"
+UNTRUSTED_URLS = ["https://attacker.example/acme/shop/pull/7", f"https://{PR_HOST}/acme/shop?x=1/pull/7", f"https://{PR_HOST}/ac%20me/shop/pull/7"]
 PATH_TRAVERSAL_URLS = ["https://../../../pull/7", f"https://{PR_HOST}/../shop/pull/7", f"https://{PR_HOST}/acme/../pull/7"]
 CLOCK_SKEW_MARGIN_SECONDS = 60
 ME = "me"
@@ -110,6 +111,7 @@ def run(workdir: Path, *args: str, failing_endpoint: str = "") -> subprocess.Com
         "FAKE_GH_HOST": PR_HOST,
         "FAKE_GH_FAILING_ENDPOINT": failing_endpoint,
         "PR_WATCH_STATE_DIR": str(workdir / "state"),
+        "PR_WATCH_HOSTS": f"github.com {PR_HOST}",
     }
     return subprocess.run(["bash", str(SCRIPT), *args], capture_output=True, text=True, env=env)
 
@@ -135,6 +137,9 @@ def unwatched_cases(workdir: Path) -> list[str]:
         failures.append("can-start sur une PR non veillée devrait réussir")
     if run(workdir, "start", PR_URL).returncode != USAGE_ERROR:
         failures.append("start sans ID de heartbeat devrait être refusé")
+    for url in UNTRUSTED_URLS:
+        if run(workdir, "can-start", url).returncode != USAGE_ERROR:
+            failures.append(f"une URL hors hôtes connus ou hors charset GitHub devrait être refusée : {url}")
     for url in PATH_TRAVERSAL_URLS:
         if run(workdir, "can-start", url).returncode != USAGE_ERROR:
             failures.append(f"une URL qui sort du dossier d'état devrait être refusée : {url}")

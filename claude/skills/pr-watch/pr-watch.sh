@@ -7,8 +7,9 @@
 #   stop  <pr-url>                 affiche l'ID du heartbeat et supprime l'état (sans réseau)
 set -euo pipefail
 
+readonly KNOWN_GITHUB_HOSTS="${PR_WATCH_HOSTS:-github.com github.m6web.fr}"
 readonly STATE_DIR="${PR_WATCH_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/pr-watch}"
-readonly PR_URL_PATTERN='^https://([^/]+)/([^/]+)/([^/]+)/pull/([0-9]+)'
+readonly PR_URL_PATTERN='^https://([A-Za-z0-9.-]+)/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/pull/([0-9]+)'
 readonly DOTS_ONLY_PATTERN='^\.+$'
 readonly TIMESTAMP_PATTERN='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$'
 readonly CLOCK_SKEW_MARGIN_SECONDS=60
@@ -21,8 +22,12 @@ parse_pr_url() {
   [[ "$1" =~ $PR_URL_PATTERN ]] || fail_usage "URL de PR GitHub invalide : $1"
   HOST="${BASH_REMATCH[1]}"
   NUMBER="${BASH_REMATCH[4]}"
+  case " $KNOWN_GITHUB_HOSTS " in
+    *" $HOST "*) ;;
+    *) fail_usage "hôte GitHub inconnu : $HOST (connus : $KNOWN_GITHUB_HOSTS)" ;;
+  esac
   local owner="${BASH_REMATCH[2]}" name="${BASH_REMATCH[3]}" segment
-  for segment in "$HOST" "$owner" "$name"; do
+  for segment in "$owner" "$name"; do
     [[ "$segment" =~ $DOTS_ONLY_PATTERN ]] && fail_usage "URL de PR GitHub invalide : $1"
   done
   REPO="$owner/$name"
