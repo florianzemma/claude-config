@@ -4,7 +4,7 @@
 #   start <pr-url> <heartbeat-id>  démarre la veille (dernier passage = maintenant)
 #   check <pr-url>                 JSON {pr, state, heartbeatId, since, checkedAt, activity[]} ; n'écrit rien
 #   ack   <pr-url> <checkedAt>     avance le dernier passage, une fois l'activité traitée
-#   stop  <pr-url>                 supprime l'état de la veille
+#   stop  <pr-url>                 affiche l'ID du heartbeat et supprime l'état (sans réseau)
 set -euo pipefail
 
 readonly STATE_DIR="${PR_WATCH_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/pr-watch}"
@@ -35,7 +35,7 @@ read_watch() {
 
 ensure_not_watched() {
   [ ! -f "$STATE_FILE" ] && return
-  echo "veille déjà active pour $REPO#$NUMBER (heartbeat $(jq -r .heartbeatId "$STATE_FILE")) : lance stop d'abord" >&2
+  echo "veille déjà active pour $REPO#$NUMBER (heartbeat $(jq -r .heartbeatId "$STATE_FILE")) : heartbeat expiré ou agent archivé ? lance stop" >&2
   exit "$ALREADY_WATCHED"
 }
 
@@ -58,34 +58,45 @@ pr_state() {
   github_api "repos/$REPO/pulls/$NUMBER" | jq -r 'if .merged then "merged" else .state end'
 }
 
-all_pr_activity() {
-  github_api --paginate "repos/$REPO/issues/$NUMBER/comments" \
-    | jq -c '.[] | {kind: "comment", id, user, at: .created_at, url: .html_url, body}' || return
-  github_api --paginate "repos/$REPO/pulls/$NUMBER/reviews" \
-    | jq -c '.[] | select(.body != "" or .state != "COMMENTED")
-             | {kind: "review", id, user, at: .submitted_at, url: .html_url, body, verdict: .state}' || return
-  github_api --paginate "repos/$REPO/pulls/$NUMBER/comments" \
-    | jq -c '.[] | {kind: "review_comment", id, user, at: .created_at, url: .html_url, body, path, in_reply_to_id}'
+pr_discussion() {
+  local endpoint pages
+  for endpoint in "issues/$NUMBER/comments" "pulls/$NUMBER/reviews" "pulls/$NUMBER/comments"; do
+    pages=$(github_api --paginate "repos/$REPO/$endpoint") || return
+    jq -c -s 'add // []' <<< "$pages"
+  done
 }
 
-activity_from_others_since() {
-  local me="$1" since="$2"
-  all_pr_activity | jq -s --arg me "$me" --arg since "$since" '
-    map(select(.user.login != $me and .user.type != "Bot" and .at > $since)
+readonly CHECK_REPORT='
+  . as [$watch, $comments, $reviews, $reviewComments]
+  | ($reviews | map({key: (.id | tostring), value: .submitted_at}) | from_entries) as $reviewSubmittedAt
+  | [ ($comments[] | {kind: "comment", id, user, at: .created_at, url: .html_url, body}),
+      ($reviews[] | select(.body != "" or .state != "COMMENTED")
+        | {kind: "review", id, user, at: .submitted_at, url: .html_url, body, verdict: .state}),
+      ($reviewComments[]
+        | {kind: "review_comment", id, review_id: .pull_request_review_id, user,
+           at: ($reviewSubmittedAt[.pull_request_review_id | tostring] // .created_at),
+           url: .html_url, body, path, in_reply_to_id}) ]
+  | map(select(.user.login != $me and .user.type != "Bot" and .at > $watch.lastSeen and .at <= $checkedAt)
         | .author = .user.login | del(.user))
-    | sort_by(.at)'
-}
+  | {pr: $pr, state: $state, heartbeatId: $watch.heartbeatId, since: $watch.lastSeen,
+     checkedAt: $checkedAt, activity: sort_by(.at)}'
 
 check_watch() {
-  local watch since checked_at me state activity
+  local watch checked_at me state discussion
   watch=$(read_watch)
-  since=$(jq -r .lastSeen <<< "$watch")
   checked_at=$(utc_seconds_ago "$CLOCK_SKEW_MARGIN_SECONDS")
   me=$(github_api user | jq -r .login)
   state=$(pr_state)
-  activity=$(activity_from_others_since "$me" "$since")
-  jq --arg pr "$1" --arg state "$state" --arg checkedAt "$checked_at" --argjson activity "$activity" \
-    '{pr: $pr, state: $state, heartbeatId, since: .lastSeen, checkedAt: $checkedAt, activity: $activity}' <<< "$watch"
+  discussion=$(pr_discussion)
+  printf '%s\n%s\n' "$watch" "$discussion" \
+    | jq -s --arg pr "$1" --arg state "$state" --arg me "$me" --arg checkedAt "$checked_at" "$CHECK_REPORT"
+}
+
+stop_watch() {
+  local watch
+  watch=$(read_watch)
+  jq -r .heartbeatId <<< "$watch"
+  rm "$STATE_FILE"
 }
 
 main() {
@@ -96,7 +107,7 @@ main() {
     start) start_watch "${3:-}" ;;
     check) check_watch "$2" ;;
     ack) ack_watch "${3:-}" ;;
-    stop) rm -f "$STATE_FILE" ;;
+    stop) stop_watch ;;
     *) fail_usage "commande inconnue : $1" ;;
   esac
 }
