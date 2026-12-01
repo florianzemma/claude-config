@@ -62,6 +62,9 @@ done
 # 10. les hooks bloquent réellement (comportement, pas syntaxe)
 python3 test-hooks.py || err "hooks : comportement de blocage cassé (voir test-hooks.py)"
 
+# 11. la veille PR ne remonte que l'activité d'autrui, hors bots, depuis le dernier passage
+python3 test-pr-watch.py || err "pr-watch : détection d'activité cassée (voir test-pr-watch.py)"
+
 if [ "$FAIL" = "0" ]; then
   echo "OK — config valide"
 else

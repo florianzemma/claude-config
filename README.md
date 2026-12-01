@@ -31,6 +31,7 @@ claude-config/
 │   └── settings.json          # Permissions + hooks (versionné, sans secret)
 ├── check.sh                   # Lint de la config (hooks, modèles, références) — tourne en CI
 ├── test-hooks.py               # Test comportemental des hooks (le blocage marche vraiment, pas juste la syntaxe)
+├── test-pr-watch.py           # Test comportemental de pr-watch.sh (faux gh, filtres auteur/bot/date)
 ├── install.sh
 └── README.md
 ```
@@ -99,6 +100,7 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 | `pr-desc` | — | Description de PR depuis le diff de branche |
 | `release-notes` | haiku | Changelog depuis les commits conventionnels entre deux tags |
 | `refinement` | — | Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
+| `pr-watch` | — | `/pr-watch <url>` après une review ou une PR ouverte : heartbeat Paseo sur la conversation, réagit seulement aux commentaires/reviews d'autrui (résumé + brouillons, jamais publiés), s'arrête au merge. Gate déterministe `pr-watch.sh`, testé par `test-pr-watch.py` |
 
 ## Hooks
 
