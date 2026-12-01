@@ -153,6 +153,10 @@ Règle : si ta conclusion contredit une observation directe (l'app, le code lu, 
 - Minor improvements
 - "I would have done it differently"
 
+## Après la review
+
+Commentaires postés sur une PR GitHub → propose `/pr-watch <url>` pour être prévenu des réponses de l'auteur (skill `pr-watch`, session Paseo).
+
 ## Posting Inline Comments on GitLab MRs
 
 When the user asks to post review comments directly on a GitLab MR (`/code-review --comment` or "fait les commentaires sur la MR"), use this method.

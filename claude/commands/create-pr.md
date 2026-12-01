@@ -18,5 +18,6 @@ Process :
    - Titre : le message de commit (sans le type/scope)
    - Body : liste des changements, contexte, et checklist de review
    - Base : main (ou la branche cible si précisée dans $ARGUMENTS)
+8. Affiche l'URL de la PR et propose `/pr-watch <url>` pour être prévenu des retours de review (skill `pr-watch`, session Paseo).
 
 Si la branche existe déjà sur origin, proposer un `git push --force-with-lease` avec confirmation.
