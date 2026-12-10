@@ -86,14 +86,14 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 |---|---|---|
 | `verify` | — | **Auto-invoquée** avant de déclarer une tâche terminée : tests + typecheck + exercer le comportement réel, verdict avec preuves |
 | `retro` | — | **Auto-invoquée** en fin de tâche avec corrections : transforme chaque friction en règle CLAUDE.md ou hook (compounding engineering) |
-| `brainstorming` | opus | Design et spec avant d'implémenter |
+| `brainstorming` | opus | *Désactivée.* Design et spec avant d'implémenter |
 | `code-review` | opus | Revue staff-engineer + contexte Jira + commentaires inline GitLab |
-| `code-quality` | sonnet | Dette technique, patterns, seuils de complexité |
-| `db-migration` | — | **Auto-invoquée** dès qu'un schema.prisma ou une migration est touché : expand/migrate/contract, zéro perte de données |
+| `code-quality` | sonnet | *Désactivée.* Dette technique, patterns, seuils de complexité |
+| `db-migration` | — | *Désactivée* (plus d'auto-invocation). Schéma Prisma ou migration : expand/migrate/contract, zéro perte de données |
 | `commit-messages` | haiku | Conventions de messages git |
 | `pr-desc` | — | Description de PR depuis le diff de branche |
-| `release-notes` | haiku | Changelog depuis les commits conventionnels entre deux tags |
-| `refinement` | — | Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
+| `release-notes` | haiku | *Désactivée.* Changelog depuis les commits conventionnels entre deux tags |
+| `refinement` | — | *Désactivée.* Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
 
 ## Hooks
 

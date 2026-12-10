@@ -152,7 +152,6 @@
   "agentPushNotifEnabled": true,
   "skillOverrides": {
     "code-quality": "off",
-    "debug-ci-e2e": "off",
     "brainstorming": "off",
     "db-migration": "off",
     "release-notes": "off",
