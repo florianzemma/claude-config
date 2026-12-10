@@ -20,9 +20,7 @@
       "Bash(gh issue view*)",
       "Bash(gh issue list*)",
       "Bash(gh run list*)",
-      "Bash(gh run view*)",
-      "Bash(~/.claude/skills/pr-watch/pr-watch.sh*)",
-      "Bash(paseo heartbeat delete*)"
+      "Bash(gh run view*)"
     ],
     "deny": [
       "Read(**/.env)",
@@ -44,7 +42,8 @@
       "Read(**/credentials)",
       "Read(**/credentials.*)",
       "Read(//proc/**)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "hooks": {
     "PreToolUse": [
@@ -150,5 +149,13 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "fileCheckpointingEnabled": true,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "skillOverrides": {
+    "code-quality": "off",
+    "debug-ci-e2e": "off",
+    "brainstorming": "off",
+    "db-migration": "off",
+    "release-notes": "off",
+    "refinement": "off"
+  }
 }
