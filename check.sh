@@ -50,7 +50,9 @@ for a in $(grep -rhoE '@[a-z][a-z-]+' claude/CLAUDE.md claude/AGENT_STANDARDS.md
 done
 
 # 8. chaque `/command` listée dans CLAUDE.md existe
+BUILTIN_COMMANDS=" effort compact clear rewind context mcp "
 for c in $(grep -oE '`/[a-z][a-z-]+`' claude/CLAUDE.md | tr -d '\`/' | sort -u); do
+  case "$BUILTIN_COMMANDS" in *" $c "*) continue ;; esac
   [ -f "claude/commands/$c.md" ] || err "command /$c listée dans CLAUDE.md mais claude/commands/$c.md absent"
 done
 

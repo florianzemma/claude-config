@@ -1,6 +1,6 @@
 ---
 name: db-migration
-description: Safe database schema migration rules (Prisma/PostgreSQL, applicable to any SQL database). Use PROACTIVELY whenever editing schema.prisma, creating or reviewing a migration file, altering tables/columns/indexes, or planning any schema change that must deploy without downtime or data loss.
+description: Safe database schema migration rules (Prisma/PostgreSQL, applicable to any SQL database). Use whenever editing schema.prisma, creating or reviewing a migration file, altering tables/columns/indexes, or planning any schema change that must deploy without downtime or data loss.
 ---
 
 # DB Migration — sans downtime, sans perte

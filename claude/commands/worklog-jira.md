@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(git log*), Bash(git config*), Bash(date*), mcp__atlassian__jira_add_worklog, mcp__atlassian__jira_get_worklog, mcp__atlassian__jira_get_issue
+allowed-tools: Bash(git log*), Bash(git config*), Bash(date*), Bash(~/.claude/commands/worklog-split.sh*), mcp__claude_ai_Atlassian__getAccessibleAtlassianResources, mcp__claude_ai_Atlassian__addWorklogToJiraIssue, mcp__claude_ai_Atlassian__getJiraIssue
 description: Logue 8h sur les tickets DDP des commits du jour, pondéré par nb de commits, via Jira
 disable-model-invocation: true
 model: sonnet
@@ -26,12 +26,7 @@ Si aucun ticket DDP n'est trouvé → **ne rien loguer**, afficher « Aucun tick
 
 ## 3. Répartition des 8h (480 min)
 
-- Total = 480 minutes.
-- Poids = nombre de commits par ticket.
-- `brut_i = 480 * commits_i / total_commits`.
-- Arrondir chaque ticket au multiple de 15 min le plus proche.
-- Ajuster pour que la somme = 480 : le reste (positif ou négatif) va au **ticket avec le plus de commits** (en cas d'égalité, le premier par ordre alphabétique de clé).
-- Aucun ticket ne doit recevoir 0 min : s'il y a plus de tickets que de tranches de 15 min disponibles, donner 15 min minimum à chacun et réduire d'autant le plus gros.
+Ne calcule pas à la main : lance `~/.claude/commands/worklog-split.sh <<< $'DDP-1 3\nDDP-2 1'` (une ligne `<ticket> <nb_commits>` par ticket ; la commande doit commencer par le script pour matcher l'allowlist, donc pas de pipe en amont), qui renvoie `<ticket> <minutes>` (tranches de 15 min, 15 min minimum, somme = 480, reste au ticket le plus committé).
 
 ## 4. Confirmation AVANT écriture
 
@@ -45,11 +40,12 @@ Format du temps pour l'API : `Xh` ou `Xh Ym` (ex. `2h 30m`).
 ## 5. Création des worklogs
 
 Pour chaque ticket, après validation :
-- `mcp__atlassian__jira_add_worklog` avec :
-  - `issue_key` = la clé DDP
-  - `time_spent` = temps calculé
-  - `started` = `TODAY` (date du jour)
-  - `comment` = liste courte des sujets de commits du ticket
+- `mcp__claude_ai_Atlassian__addWorklogToJiraIssue` avec :
+  - `cloudId` = l'id du site renvoyé par `getAccessibleAtlassianResources`
+  - `issueIdOrKey` = la clé DDP
+  - `timeSpent` = temps calculé
+  - `started` = `TODAY` au format ISO 8601 (ex. `<TODAY>T09:00:00.000+0000`)
+  - `commentBody` = liste courte des sujets de commits du ticket
 - En cas d'erreur sur un ticket, continuer les autres et le signaler.
 
 ## 6. Récap final
@@ -61,4 +57,4 @@ Pour chaque ticket, après validation :
 ## Règles
 - Ne jamais loguer plus de 8h au total.
 - Ne jamais écrire de worklog sans la confirmation de l'étape 4.
-- Si un ticket DDP n'existe pas dans Jira (`jira_get_issue` échoue), le signaler et ne pas tenter le worklog.
+- Si un ticket DDP n'existe pas dans Jira (`getJiraIssue` échoue), le signaler et ne pas tenter le worklog.

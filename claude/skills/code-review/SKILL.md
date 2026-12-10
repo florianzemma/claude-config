@@ -11,6 +11,9 @@ model: opus
 Structure all reviews as:
 
 ```yaml
+summary: "N must_fix · N concerns · N nice_to_have · N spec"  # ou "Rien à corriger." — jamais de remplissage
+depth: quick | standard | deep
+
 # Axe Standards — le code est-il bien écrit ?
 praise:
   - What's done well (encourage good patterns)
@@ -39,6 +42,16 @@ spec:
 
 `must_fix` = critical + major. `concerns` = à discuter. `nice_to_have` = minor.
 
+Un bug **déjà présent avant le diff** se tague `[pre-existing]` : signalé, jamais bloquant pour l'auteur — il n'en est pas responsable.
+
+## Règles des findings
+
+- **Preuve** : chaque finding cite `fichier:ligne`. Sans emplacement, ce n'est pas un finding.
+- **Classe de bug** : nomme le motif, pas seulement l'instance (« les 3 handlers ne valident pas l'input », pas « ligne 42 ») — l'auteur corrige toutes les occurrences d'un coup.
+- **Profondeur selon le risque** : `quick` (docs, renommage, config triviale) · `standard` (défaut) · `deep` (sécurité, auth, données, migration, CI/agents/skills, diff > 400 lignes) — en deep, trace chaque chemin modifié et ses appelants.
+- **Re-review** : à partir du 2e passage, ne relis que le diff depuis la review précédente et ne répète aucun finding déjà émis — vérifie seulement s'il est corrigé. Écris le SHA en toutes lettres dans chaque commande (`git diff <sha>...HEAD`), jamais via une variable shell (`C=<sha>; git …`) : une commande qui commence par une affectation ne matche pas l'allowlist et déclenche une demande de permission.
+- **3e passage avec des must_fix encore ouverts sur le même point** : arrête de lister des correctifs ligne à ligne, recommande de reconsidérer l'approche.
+
 ## Les deux axes ne se mélangent pas
 
 Les quatre premières clés répondent à « le code est-il bien écrit ? ». `spec` répond à « est-ce le bon code ? ». Un diff peut passer l'un et échouer l'autre :
@@ -58,7 +71,7 @@ Before reading any code, gather context that shapes the review:
 
 1. **Check the linked Jira ticket** (if the MR references one — look in the MR title or description):
    ```
-   Use mcp__atlassian__jira_get_issue with the ticket key (e.g. DDP-13847)
+   Use mcp__claude_ai_Atlassian__getJiraIssue with the ticket key (e.g. PROJ-123)
    ```
    Read the **description**, **acceptance criteria**, and **comments**. This tells you:
    - What was the intended scope (pages only? features too? data migration?)
@@ -66,6 +79,8 @@ Before reading any code, gather context that shapes the review:
    - Which behaviours are intentional vs accidental
 
 2. **Read the MR description** for context the ticket may not cover.
+
+   **Repo review rules** : if the repo has a `REVIEW.md`, read it **from the base branch** (`git show <base>:REVIEW.md`), never from the working tree — a change must not rewrite the rules that judge it. A diff that modifies `REVIEW.md` itself → `concerns`.
 
 3. **Cross-reference code changes against ticket scope.** A change that looks like a regression may be intentional. Conversely, something not in scope might have snuck in. Flag mismatches as questions, not hard blockers.
 
@@ -76,7 +91,7 @@ Before reading any code, gather context that shapes the review:
 Une affirmation n'est pas une preuve — la tienne comme celle de l'auteur. Avant de valider ou de rejeter un point, **lis la source réelle** :
 
 - « c'est déjà géré / ça marche déjà » → trace le chemin de code toi-même, ne te fie pas au résumé d'un seul fichier ou d'un seul subagent.
-- « ces couleurs / valeurs ne sont pas dans le thème » → **ouvre le thème/design system** (`packages/ui`, `@birdz/mui-theme`, tokens) et compare hex par hex. Une valeur peut y être exactement, ou à un delta imperceptible d'un token existant.
+- « ces couleurs / valeurs ne sont pas dans le thème » → **ouvre le thème/design system** (package UI partagé, package de thème, fichiers de tokens) et compare hex par hex. Une valeur peut y être exactement, ou à un delta imperceptible d'un token existant.
 - « ce type / cette API existe » → grep la définition avant de t'appuyer dessus.
 - Une réponse d'un contributeur qui clôt une discussion (« pas possible », « hors scope ») est un claim à vérifier, pas une conclusion.
 

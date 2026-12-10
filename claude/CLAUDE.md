@@ -4,14 +4,17 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 ## Workflow
 
-- **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan dans PLAN.md.
+- **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan et l'état dans PLAN.md (survit aux compactions).
 - **Décompose** : phases de 5-10 min max, chacune testable indépendamment. Format : `1. [étape] → verify: [check]`.
-- **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore) ; le contexte principal reste propre pour l'implémentation.
-- **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais.
+- **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore, `model: "sonnet"`) ; le contexte principal reste propre pour l'implémentation.
+- **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais. Diff CI/agents/skills ou > 400 lignes : push et `gh pr create` bloqués par hook sans @reviewer APPROVED sur le HEAD. Brief du reviewer = demande d'origine + diff + repo de référence, jamais « design déjà décidé » ni mes justifications : le périmètre doit rester attaquable.
 - **Toujours un moyen de vérifier** : chaque tâche se termine par un check exécutable (test, build, diff). Avant de déclarer une tâche non-triviale terminée : skill `verify` — preuve exécutée, pas juste "les tests passent". Transforme la demande en critère vérifiable avant de coder :
-  - "fix the bug" → "écris un test qui reproduit le bug, puis fais-le passer"
+  - "fix the bug" → "écris un test qui reproduit le bug, vérifie qu'il échoue sans le fix, puis fais-le passer"
   - "add validation" → "écris les tests pour les inputs invalides, puis fais-les passer"
   - "refactor X" → "les tests passent avant et après, comportement identique"
+- **Un check doit pouvoir passer au rouge** : tout nouveau check (assertion, step, garde) se prouve par mutation — neutralise l'action, le check échoue. Une absence prouvée par un conteneur vise aussi l'élément qui apparaîtrait si ça cassait.
+- **Effort (`/effort`)** : low pour les échanges rapides dans la boucle · medium par défaut · high quand la vérification compte ou qu'il y a des edge cases cachés (sécurité, bug brownfield, review deep). Une boucle type : implémenter en medium, vérifier en high.
+- **Test flaky** : jamais de skip, de `sleep` ni de relance jusqu'au vert — un test flaky apprend à relancer au lieu de corriger. Trouve la root cause ; à défaut, supprime le test et écris pourquoi (commit ou issue).
 
 ## Avant de coder
 
@@ -21,6 +24,8 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Si une approche plus simple existe, dis-le. Pousse en arrière si c'est justifié.
 - Si tu bloques ou es confus, nomme le blocage — ne hallucine pas une solution.
 - Avant d'affirmer qu'un comportement existe déjà (« c'est déjà fait », « rien à faire ») : trace **tous** les chemins toi-même — ne conclus pas sur le résumé d'un seul subagent qui n'a vu qu'un chemin. Le code lu ≠ ce qui tourne (branche/version déployée). **Si ta conclusion contredit une observation directe de l'utilisateur sur l'app, son observation fait foi** : ré-investigue, ne défends pas ta lecture.
+- **CI / infra / outillage IA** : avant de concevoir, trouve le composant qui joue **le même rôle** (même workflow d'abord, puis le repo de référence), pas celui qui parle à la même API, et pars de sa forme : langage, découpage, nombre de fichiers. Un précédent cité se lit (déclencheur, contexte), il ne se suppose pas. Une protection ou un composant absent de ce modèle se justifie par un risque vérifié, sinon il n'existe pas. Nouveau runtime, nouveau mode d'auth ou secret exposé à un agent = décision d'équipe → demande + @architect, jamais tranché dans une PR.
+- **Porter un outil local en CI = le reconcevoir pour un contexte sans humain** : pas de « mode CI » par exceptions, pas de dépendance à un skill interactif, pas d'outil absent du runner (MCP, pbcopy). Une étape sautée ou en échec fait échouer le job — pas de dégradation silencieuse.
 
 ## Gestion du contexte
 
@@ -28,7 +33,6 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Lors du compact : TOUJOURS préserver la liste des fichiers modifiés, le statut des tests, et le plan en cours.
 - /clear entre deux tâches distinctes. Une conversation = une feature.
 - Après 2 corrections ratées sur le même point : /rewind vers le checkpoint et reformule — corriger dans un contexte pollué marche rarement.
-- Écris les plans et l'état dans PLAN.md ou SCRATCHPAD.md pour survivre aux compactions.
 
 ## Édits chirurgicaux
 
@@ -42,13 +46,15 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 - TypeScript strict, zéro `any`.
 - Fonctions ≤ 50 lignes — le **corps logique** uniquement : le JSX d'un composant React ne compte pas. Un composant se juge sur la complexité cyclomatique/cognitive et le nombre de responsabilités, jamais sur sa longueur. Découper du JSX plat en sous-composants à usage unique pour tenir un quota est un anti-pattern (cf. « pas d'abstractions pour du code à usage unique »). Signaux de découpage réels : plusieurs responsabilités dans le composant, logique métier mêlée au rendu (→ extraire en hook), bloc JSX réellement réutilisé (Rule of Three). Complexité cyclomatique ≤ 10, cognitive ≤ 15, imbrication ≤ 4, paramètres ≤ 4, fichiers ≤ 500 lignes, duplication ≤ 3 %. Ces seuils font autorité — skills et agents s'y réfèrent, ne les recopient pas. Early returns. Un fichier = une responsabilité.
+- Nouveau helper (geste, appel driver/API, retry) : trouve d'abord le plus proche existant dans le repo (`grep` sur l'appel bas niveau, ex. `action('pointer'`) et reprends ses paramètres ; toute divergence porte sa raison dans le code.
 - Design simple (Beck), dans l'ordre : 1) passe les tests · 2) révèle l'intention · 3) zéro duplication · 4) minimum d'éléments. L'ordre prime : la clarté avant la concision.
 - SLAP : un seul niveau d'abstraction par fonction — ne mélange pas orchestration haut-niveau et détails bas-niveau dans le même corps, extrais les détails.
 - Pas de magic numbers/strings : toute valeur littérale porteuse de sens → constante nommée.
 - Pas de code mort. Pas de TODO sans issue.
-- Pas de commentaires sauf : business logic complexe, JSDoc pour API publiques, workarounds temporaires. Avant d'écrire un commentaire : "je peux rendre le code plus clair à la place ?" Si oui → pas de commentaire.
+- Commentaires : aligne-toi sur la densité et le style de commentaires du code autour. Sans précédent dans le repo : seulement pour la logique métier non évidente, la JSDoc d'API publique et les workarounds temporaires — un code plus clair vaut mieux qu'un commentaire.
 - Pas de features non demandées. Pas d'abstractions pour du code à usage unique. Rule of Three (Fowler) : on tolère 2 duplications, on extrait à la 3e — jamais d'abstraction avant.
 - Pas de gestion d'erreurs pour des scénarios impossibles. Ne valide qu'aux frontières du système (input utilisateur, APIs externes).
+- Donnée de test E2E : choisie pour une propriété lisible à l'écran (titre, label), jamais pour un comportement backend (classement, expansion de recherche). Un commentaire qui justifie pourquoi elle marche quand même = elle ne tient pas.
 - Si tu as écrit 200 lignes là où 50 suffisaient, réécris.
 
 ## Architecture _(enforced — appliqué par défaut)_
@@ -71,14 +77,17 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Commits conventionnels : feat(scope): description, fix, docs, refactor, test, chore, perf
 - JAMAIS d'attribution Claude/AI dans les commits (pas de Co-Authored-By, pas de "Generated with")
 - Commits atomiques. Jamais de force push sur main (bloqué aussi par hook).
+- **Avant de redemander une review** : rebase sur main **puis typecheck/build** (un rebase sans conflit peut produire un code invalide, ex. clé d'objet dupliquée), réponse à chaque fil de commentaire, relecture des affirmations de la description qui dépendent de main.
 - **Two Hats (Tidy First)** : séparer les changements structurels (refactor, comportement inchangé) des changements comportementaux (feat/fix) — commits distincts. Refactor + feature dans le même diff = review impossible.
-- **Config globale versionnée** : `~/.claude/` est un symlink vers le repo `~/claude-config` (`claude/`). Dès que je modifie la config Claude globale (CLAUDE.md, settings.json, agents, commands, skills), commit + push dans `~/claude-config` pour que la config reste toujours à jour.
+- **Config globale versionnée** : les entrées de `~/.claude/` (CLAUDE.md, AGENT_STANDARDS.md, agents, commands, skills, templates) sont des symlinks vers `claude/` du repo claude-config, posés par `install.sh`. `settings.json` n'est pas symlinké : reporte la modif dans `claude/settings.json`. Dès que je modifie la config Claude globale, commit + push dans ce repo pour que la config reste toujours à jour.
 
 ## Sécurité _(enforced — non négociable)_
 
 - **NE JAMAIS lire de fichier de secrets** : `.env`, `.env.*`, `*.pem`, `*.key`, `id_rsa`, `*.p12`, `credentials`, `secrets.*`, `.npmrc`/`.netrc`. Ni `cat`, ni `grep`, ni outil de lecture — risque de fuite de credentials dans le contexte/les logs.
 - Si la tâche exige de connaître **quelles** variables existent, lire `.env.example` (jamais `.env`). Si une valeur de secret est nécessaire, demander à l'utilisateur de l'injecter.
 - Jamais de secret hardcodé, jamais de secret écrit dans un commit, un log, ou une sortie. Bloqué aussi côté harness (`settings.json` : deny + hooks).
+- **Agent IA en CI : aucun secret dans l'env du process agent.** Une blacklist de chemins/commandes ne protège pas (`Read /proc/self/environ` passe). Les appels authentifiés (Jira, Slack, API) se font dans un step déterministe avant/après l'agent, idéalement un job séparé ; l'agent ne reçoit que des fichiers. Hook `ask` sur les workflows agent + secrets.
+- Sécurité d'un agent = allowlist minimale + zéro secret atteignable. Si l'allowlist exige des boucles ou des variantes d'écriture pour marcher, le design est mauvais : réduis le besoin, n'empile pas d'entrées.
 
 ## Design UI _(projets frontend uniquement — ignorer sinon)_
 
@@ -89,20 +98,20 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 ## Agents
 
-4 agents custom dans `.claude/agents/`, chacun en contexte frais isolé. Le **main loop orchestre** : plan validé (plan mode), puis dispatch — pas d'agent planner/orchestrator intermédiaire.
+3 agents custom dans `.claude/agents/`, chacun en contexte frais isolé. Le **main loop orchestre** : plan validé (plan mode), puis dispatch — pas d'agent planner/orchestrator intermédiaire.
 
 | Agent | Quand | Modèle |
 |---|---|---|
 | @architect | Décision technique, validation archi, veto stack, classification Level 1/2/3 | opus |
 | @fullstack-dev | Implémentation TDD isolée (worktree) — features parallélisables | sonnet |
 | @reviewer | Review avant merge — fresh context, sans biais, read-only | opus |
-| @debugger | Root cause analysis sur bug non-trivial | opus |
 
 Pour la recherche/lecture massive : built-in `Explore`. Pour la planification : plan mode natif.
 
 ## Skills & commands
 
-Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `brainstorming` (design avant d'implémenter), `code-review`, `code-quality`, `db-migration` (schéma DB sans casse), `commit-messages`, `pr-desc`, `release-notes`, `refinement` (Jira).
+Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `code-review`, `commit-messages`, `pr-desc`.
+Désactivées dans `settings.json` (`skillOverrides`, réactiver avant usage) : `brainstorming`, `code-quality`, `db-migration`, `release-notes`, `refinement`.
 Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/review`, `/runbook`, `/security-review`, `/tdd`, `/worklog-jira`.
 
 Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle (déterministe), un **subagent** isole le travail. Si je viole une règle de ce fichier de façon répétée → skill `retro` pour la convertir en règle ou en hook.

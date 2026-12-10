@@ -1,6 +1,6 @@
 ---
 name: retro
-description: End-of-task retrospective that turns user corrections into config improvements (compounding engineering). Use PROACTIVELY at the end of a task where the user corrected you, repeated an instruction, or expressed friction — proposes CLAUDE.md rule additions, hook conversions, or rule pruning. Proposes only; applies nothing without user validation.
+description: End-of-task retrospective that turns user corrections into config improvements (compounding engineering). Use at the end of a task where the user corrected you, repeated an instruction, or expressed friction — proposes CLAUDE.md rule additions, hook conversions, or rule pruning. Proposes only; applies nothing without user validation.
 ---
 
 # Retro — compounding engineering

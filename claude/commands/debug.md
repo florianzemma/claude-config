@@ -18,9 +18,11 @@ Options par ordre de préférence :
 
 Si aucune n'est réalisable, dis-le explicitement et explique pourquoi.
 
+Si `docs/runbooks/<module>.md` existe pour le module touché, lis-le d'abord : causes probables par fréquence et commandes de diagnostic prêtes.
+
 ---
 
-Suis ces 5 étapes dans l'ordre. Ne saute aucune.
+Suis ces 5 étapes dans l'ordre.
 
 **1. Reproduire**
 Lance ta commande rouge-capable. Elle doit échouer de façon déterministe. Si le bug est intermittent, documente les conditions qui le déclenchent avant d'aller plus loin.

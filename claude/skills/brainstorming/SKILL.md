@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "You MUST use this before any creative work - creating features, building components, adding functionality, or modifying behavior. Explores user intent, requirements and design before implementation."
+description: "Use before designing a new feature or a change whose approach is unclear. Explores user intent, requirements and design before implementation."
 model: opus
 ---
 
@@ -10,7 +10,7 @@ model: opus
 
 Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
 
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design in small sections (200-300 words), checking after each section whether it looks right so far.
+Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design in short sections the user can validate one at a time, checking after each section whether it looks right so far.
 
 ## The Process
 
@@ -28,7 +28,7 @@ Start by understanding the current project context, then ask questions one at a 
 
 **Presenting the design:**
 - Once you believe you understand what you're building, present the design
-- Break it into sections of 200-300 words
+- Break it into short sections, one topic each
 - Ask after each section whether it looks right so far
 - Cover: architecture, components, data flow, error handling, testing
 - Be ready to go back and clarify if something doesn't make sense
@@ -42,7 +42,7 @@ Start by understanding the current project context, then ask questions one at a 
 **Implementation (if continuing):**
 - Ask: "Ready to set up for implementation?"
 - Turn the validated design into a PLAN.md (`/plan`) with phases and verifiable success criteria
-- Dispatch implementation to @fullstack-dev (isolated worktree) once the plan is validated
+- Once the plan is validated, implement directly; dispatch to @fullstack-dev (isolated worktree) only the pieces that are independent and sizeable enough to repay a fresh agent's start-up reading
 
 ## Key Principles
 

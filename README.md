@@ -22,8 +22,7 @@ claude-config/
 │   ├── agents/                # Subagents (contexte frais isolé)
 │   │   ├── architect.md       #   validation archi, veto, read-only
 │   │   ├── fullstack-dev.md   #   implémentation TDD, isolé en worktree
-│   │   ├── reviewer.md        #   review avant merge, read-only
-│   │   └── debugger.md        #   root cause analysis
+│   │   └── reviewer.md        #   review avant merge, read-only
 │   ├── commands/              # Slash commands
 │   ├── skills/                # Skills chargées on-demand
 │   ├── templates/             # ADR, PLAN, SCRATCHPAD
@@ -48,8 +47,6 @@ Plan mode ──→ PLAN.md validé
     │
     ▼  (main loop dispatche)
 @architect (décision/veto) → @fullstack-dev (implémentation, worktree) → @reviewer (fresh context) → merge
-                                    │
-                                @debugger (si bug bloquant)
 ```
 
 Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle, un **subagent** isole le travail.
@@ -60,8 +57,7 @@ Règle de répartition : une **skill** enseigne le comment, un **hook** applique
 |---|---|---|---|
 | `@architect` | opus | Décisions techniques, veto stack, classification Level 1/2/3 — read-only | Changement de stack, nouvelle lib, validation archi |
 | `@fullstack-dev` | sonnet | Implémentation TDD, isolé en worktree | Tâche bien scopée avec critères de succès |
-| `@reviewer` | opus | Review en contexte frais, sans biais — read-only | Après chaque bloc, avant merge |
-| `@debugger` | opus | Root cause analysis, fix minimal, lit les runbooks | Bug non-trivial, test en échec |
+| `@reviewer` | opus | Review en contexte frais, sans biais — read-only | Sur le diff fini, avant push/merge |
 
 Pour la recherche/lecture massive : subagent built-in `Explore`.
 
@@ -82,7 +78,7 @@ Pour la recherche/lecture massive : subagent built-in `Explore`.
 | `/prime` | Re-prime le contexte après /clear |
 | `/worklog-jira` | Worklogs Jira du jour depuis les commits (invocation manuelle uniquement) |
 
-Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, `/worklog-jira`, skill `refinement`) sont marquées `disable-model-invocation: true` : seul l'utilisateur peut les déclencher, jamais le modèle de sa propre initiative. Les skills `grill-me` et `grill-with-docs` le sont aussi, pour une autre raison : une interview ne se déclenche que sur demande.
+Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, `/worklog-jira`, skill `refinement`) sont marquées `disable-model-invocation: true` : seul l'utilisateur peut les déclencher, jamais le modèle de sa propre initiative.
 
 ## Skills
 
@@ -90,18 +86,14 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 |---|---|---|
 | `verify` | — | **Auto-invoquée** avant de déclarer une tâche terminée : tests + typecheck + exercer le comportement réel, verdict avec preuves |
 | `retro` | — | **Auto-invoquée** en fin de tâche avec corrections : transforme chaque friction en règle CLAUDE.md ou hook (compounding engineering) |
-| `brainstorming` | opus | Design et spec avant d'implémenter |
-| `grill-me` | — | Interview relentless qui affine un plan ou une décision, une question à la fois — invocation manuelle uniquement |
-| `grill-with-docs` | — | Idem `grill-me`, mais écrit le glossaire et les ADR au fil de la session — invocation manuelle uniquement |
-| `grilling` | — | Moteur d'interview partagé par `grill-me` et `grill-with-docs` |
-| `domain-modeling` | — | Langage ubiquitaire (DDD) : challenge les termes flous, maintient `CONTEXT.md` et `docs/adr/` |
+| `brainstorming` | opus | *Désactivée.* Design et spec avant d'implémenter |
 | `code-review` | opus | Revue staff-engineer + contexte Jira + commentaires inline GitLab |
-| `code-quality` | sonnet | Dette technique, patterns, seuils de complexité |
-| `db-migration` | — | **Auto-invoquée** dès qu'un schema.prisma ou une migration est touché : expand/migrate/contract, zéro perte de données |
+| `code-quality` | sonnet | *Désactivée.* Dette technique, patterns, seuils de complexité |
+| `db-migration` | — | *Désactivée* (plus d'auto-invocation). Schéma Prisma ou migration : expand/migrate/contract, zéro perte de données |
 | `commit-messages` | haiku | Conventions de messages git |
 | `pr-desc` | — | Description de PR depuis le diff de branche |
-| `release-notes` | haiku | Changelog depuis les commits conventionnels entre deux tags |
-| `refinement` | — | Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
+| `release-notes` | haiku | *Désactivée.* Changelog depuis les commits conventionnels entre deux tags |
+| `refinement` | — | *Désactivée.* Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
 
 ## Hooks
 
