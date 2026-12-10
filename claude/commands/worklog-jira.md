@@ -1,5 +1,5 @@
 ---
-allowed-tools: Bash(git log*), Bash(git config*), Bash(date*), Bash(~/.claude/commands/worklog-split.sh*), mcp__claude_ai_Atlassian__addWorklogToJiraIssue, mcp__claude_ai_Atlassian__getJiraIssue
+allowed-tools: Bash(git log*), Bash(git config*), Bash(date*), Bash(~/.claude/commands/worklog-split.sh*), mcp__claude_ai_Atlassian__getAccessibleAtlassianResources, mcp__claude_ai_Atlassian__addWorklogToJiraIssue, mcp__claude_ai_Atlassian__getJiraIssue
 description: Logue 8h sur les tickets DDP des commits du jour, pondéré par nb de commits, via Jira
 disable-model-invocation: true
 model: sonnet
@@ -26,7 +26,7 @@ Si aucun ticket DDP n'est trouvé → **ne rien loguer**, afficher « Aucun tick
 
 ## 3. Répartition des 8h (480 min)
 
-Ne calcule pas à la main : passe une ligne `<ticket> <nb_commits>` par ticket sur stdin de `~/.claude/commands/worklog-split.sh`, qui renvoie `<ticket> <minutes>` (tranches de 15 min, 15 min minimum, somme = 480, reste au ticket le plus committé).
+Ne calcule pas à la main : lance `~/.claude/commands/worklog-split.sh <<< $'DDP-1 3\nDDP-2 1'` (une ligne `<ticket> <nb_commits>` par ticket ; la commande doit commencer par le script pour matcher l'allowlist, donc pas de pipe en amont), qui renvoie `<ticket> <minutes>` (tranches de 15 min, 15 min minimum, somme = 480, reste au ticket le plus committé).
 
 ## 4. Confirmation AVANT écriture
 
@@ -41,7 +41,7 @@ Format du temps pour l'API : `Xh` ou `Xh Ym` (ex. `2h 30m`).
 
 Pour chaque ticket, après validation :
 - `mcp__claude_ai_Atlassian__addWorklogToJiraIssue` avec :
-  - `cloudId` = le site Atlassian
+  - `cloudId` = l'id du site renvoyé par `getAccessibleAtlassianResources`
   - `issueIdOrKey` = la clé DDP
   - `timeSpent` = temps calculé
   - `started` = `TODAY` au format ISO 8601 (ex. `<TODAY>T09:00:00.000+0000`)
