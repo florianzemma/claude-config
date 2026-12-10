@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 
 BLOCK, ALLOW, ASK = 2, 0, "ask"
 
@@ -51,6 +52,10 @@ CASES = [
 ]
 
 
+# Hors d'un repo git : le verrou @reviewer dépend de la branche courante, pas du cas testé.
+NEUTRAL_DIR = tempfile.mkdtemp()
+
+
 def run_hooks(commands: list[str], tool_input: dict) -> int | str:
     """Exécute tous les hooks du matcher, comme Claude Code : un exit 2 bloque, un JSON "ask" demande."""
     outcome: int | str = ALLOW
@@ -60,6 +65,7 @@ def run_hooks(commands: list[str], tool_input: dict) -> int | str:
             input=json.dumps({"tool_input": tool_input}),
             capture_output=True,
             text=True,
+            cwd=NEUTRAL_DIR,
         )
         if result.returncode == BLOCK:
             return BLOCK
