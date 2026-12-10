@@ -157,5 +157,8 @@
     "db-migration": "off",
     "release-notes": "off",
     "refinement": "off"
+  },
+  "attribution": {
+    "commit": ""
   }
 }
