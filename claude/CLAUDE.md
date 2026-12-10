@@ -6,7 +6,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 - **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan et l'état dans PLAN.md (survit aux compactions).
 - **Décompose** : phases de 5-10 min max, chacune testable indépendamment. Format : `1. [étape] → verify: [check]`.
-- **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore) ; le contexte principal reste propre pour l'implémentation.
+- **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore, `model: "sonnet"`) ; le contexte principal reste propre pour l'implémentation.
 - **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais. Diff CI/agents/skills ou > 400 lignes : push et `gh pr create` bloqués par hook sans @reviewer APPROVED sur le HEAD. Brief du reviewer = demande d'origine + diff + repo de référence, jamais « design déjà décidé » ni mes justifications : le périmètre doit rester attaquable.
 - **Toujours un moyen de vérifier** : chaque tâche se termine par un check exécutable (test, build, diff). Avant de déclarer une tâche non-triviale terminée : skill `verify` — preuve exécutée, pas juste "les tests passent". Transforme la demande en critère vérifiable avant de coder :
   - "fix the bug" → "écris un test qui reproduit le bug, vérifie qu'il échoue sans le fix, puis fais-le passer"
@@ -51,7 +51,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - SLAP : un seul niveau d'abstraction par fonction — ne mélange pas orchestration haut-niveau et détails bas-niveau dans le même corps, extrais les détails.
 - Pas de magic numbers/strings : toute valeur littérale porteuse de sens → constante nommée.
 - Pas de code mort. Pas de TODO sans issue.
-- Pas de commentaires sauf : business logic complexe, JSDoc pour API publiques, workarounds temporaires. Avant d'écrire un commentaire : "je peux rendre le code plus clair à la place ?" Si oui → pas de commentaire.
+- Commentaires : aligne-toi sur la densité et le style de commentaires du code autour. Sans précédent dans le repo : seulement pour la logique métier non évidente, la JSDoc d'API publique et les workarounds temporaires — un code plus clair vaut mieux qu'un commentaire.
 - Pas de features non demandées. Pas d'abstractions pour du code à usage unique. Rule of Three (Fowler) : on tolère 2 duplications, on extrait à la 3e — jamais d'abstraction avant.
 - Pas de gestion d'erreurs pour des scénarios impossibles. Ne valide qu'aux frontières du système (input utilisateur, APIs externes).
 - Donnée de test E2E : choisie pour une propriété lisible à l'écran (titre, label), jamais pour un comportement backend (classement, expansion de recherche). Un commentaire qui justifie pourquoi elle marche quand même = elle ne tient pas.
@@ -79,7 +79,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - Commits atomiques. Jamais de force push sur main (bloqué aussi par hook).
 - **Avant de redemander une review** : rebase sur main **puis typecheck/build** (un rebase sans conflit peut produire un code invalide, ex. clé d'objet dupliquée), réponse à chaque fil de commentaire, relecture des affirmations de la description qui dépendent de main.
 - **Two Hats (Tidy First)** : séparer les changements structurels (refactor, comportement inchangé) des changements comportementaux (feat/fix) — commits distincts. Refactor + feature dans le même diff = review impossible.
-- **Config globale versionnée** : `~/.claude/` est un symlink vers le repo `~/claude-config` (`claude/`). Dès que je modifie la config Claude globale (CLAUDE.md, settings.json, agents, commands, skills), commit + push dans `~/claude-config` pour que la config reste toujours à jour.
+- **Config globale versionnée** : les entrées de `~/.claude/` (CLAUDE.md, AGENT_STANDARDS.md, agents, commands, skills, templates) sont des symlinks vers `claude/` du repo claude-config, posés par `install.sh`. `settings.json` n'est pas symlinké : reporte la modif dans `claude/settings.json`. Dès que je modifie la config Claude globale, commit + push dans ce repo pour que la config reste toujours à jour.
 
 ## Sécurité _(enforced — non négociable)_
 
@@ -98,14 +98,13 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 ## Agents
 
-4 agents custom dans `.claude/agents/`, chacun en contexte frais isolé. Le **main loop orchestre** : plan validé (plan mode), puis dispatch — pas d'agent planner/orchestrator intermédiaire.
+3 agents custom dans `.claude/agents/`, chacun en contexte frais isolé. Le **main loop orchestre** : plan validé (plan mode), puis dispatch — pas d'agent planner/orchestrator intermédiaire.
 
 | Agent | Quand | Modèle |
 |---|---|---|
 | @architect | Décision technique, validation archi, veto stack, classification Level 1/2/3 | opus |
 | @fullstack-dev | Implémentation TDD isolée (worktree) — features parallélisables | sonnet |
 | @reviewer | Review avant merge — fresh context, sans biais, read-only | opus |
-| @debugger | Root cause analysis sur bug non-trivial | opus |
 
 Pour la recherche/lecture massive : built-in `Explore`. Pour la planification : plan mode natif.
 

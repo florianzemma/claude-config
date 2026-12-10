@@ -22,8 +22,7 @@ claude-config/
 │   ├── agents/                # Subagents (contexte frais isolé)
 │   │   ├── architect.md       #   validation archi, veto, read-only
 │   │   ├── fullstack-dev.md   #   implémentation TDD, isolé en worktree
-│   │   ├── reviewer.md        #   review avant merge, read-only
-│   │   └── debugger.md        #   root cause analysis
+│   │   └── reviewer.md        #   review avant merge, read-only
 │   ├── commands/              # Slash commands
 │   ├── skills/                # Skills chargées on-demand
 │   ├── templates/             # ADR, PLAN, SCRATCHPAD
@@ -31,7 +30,6 @@ claude-config/
 │   └── settings.json          # Permissions + hooks (versionné, sans secret)
 ├── check.sh                   # Lint de la config (hooks, modèles, références) — tourne en CI
 ├── test-hooks.py               # Test comportemental des hooks (le blocage marche vraiment, pas juste la syntaxe)
-├── test-pr-watch.py           # Test comportemental de pr-watch.sh (faux gh, filtres auteur/bot/date)
 ├── install.sh
 └── README.md
 ```
@@ -49,8 +47,6 @@ Plan mode ──→ PLAN.md validé
     │
     ▼  (main loop dispatche)
 @architect (décision/veto) → @fullstack-dev (implémentation, worktree) → @reviewer (fresh context) → merge
-                                    │
-                                @debugger (si bug bloquant)
 ```
 
 Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle, un **subagent** isole le travail.
@@ -61,8 +57,7 @@ Règle de répartition : une **skill** enseigne le comment, un **hook** applique
 |---|---|---|---|
 | `@architect` | opus | Décisions techniques, veto stack, classification Level 1/2/3 — read-only | Changement de stack, nouvelle lib, validation archi |
 | `@fullstack-dev` | sonnet | Implémentation TDD, isolé en worktree | Tâche bien scopée avec critères de succès |
-| `@reviewer` | opus | Review en contexte frais, sans biais — read-only | Après chaque bloc, avant merge |
-| `@debugger` | opus | Root cause analysis, fix minimal, lit les runbooks | Bug non-trivial, test en échec |
+| `@reviewer` | opus | Review en contexte frais, sans biais — read-only | Sur le diff fini, avant push/merge |
 
 Pour la recherche/lecture massive : subagent built-in `Explore`.
 
@@ -92,7 +87,6 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 | `verify` | — | **Auto-invoquée** avant de déclarer une tâche terminée : tests + typecheck + exercer le comportement réel, verdict avec preuves |
 | `retro` | — | **Auto-invoquée** en fin de tâche avec corrections : transforme chaque friction en règle CLAUDE.md ou hook (compounding engineering) |
 | `brainstorming` | opus | Design et spec avant d'implémenter |
-| `domain-modeling` | — | Langage ubiquitaire (DDD) : challenge les termes flous, maintient `CONTEXT.md` et `docs/adr/` |
 | `code-review` | opus | Revue staff-engineer + contexte Jira + commentaires inline GitLab |
 | `code-quality` | sonnet | Dette technique, patterns, seuils de complexité |
 | `db-migration` | — | **Auto-invoquée** dès qu'un schema.prisma ou une migration est touché : expand/migrate/contract, zéro perte de données |
@@ -100,7 +94,6 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 | `pr-desc` | — | Description de PR depuis le diff de branche |
 | `release-notes` | haiku | Changelog depuis les commits conventionnels entre deux tags |
 | `refinement` | — | Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
-| `pr-watch` | — | `/pr-watch <url>` après une review ou une PR ouverte : heartbeat Paseo sur la conversation, réagit seulement aux commentaires/reviews d'autrui (résumé + brouillons, jamais publiés), s'arrête au merge. Gate déterministe `pr-watch.sh`, testé par `test-pr-watch.py` |
 
 ## Hooks
 

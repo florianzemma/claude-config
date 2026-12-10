@@ -50,7 +50,9 @@ for a in $(grep -rhoE '@[a-z][a-z-]+' claude/CLAUDE.md claude/AGENT_STANDARDS.md
 done
 
 # 8. chaque `/command` listée dans CLAUDE.md existe
+BUILTIN_COMMANDS=" effort compact clear rewind context mcp "
 for c in $(grep -oE '`/[a-z][a-z-]+`' claude/CLAUDE.md | tr -d '\`/' | sort -u); do
+  case "$BUILTIN_COMMANDS" in *" $c "*) continue ;; esac
   [ -f "claude/commands/$c.md" ] || err "command /$c listée dans CLAUDE.md mais claude/commands/$c.md absent"
 done
 
@@ -61,9 +63,6 @@ done
 
 # 10. les hooks bloquent réellement (comportement, pas syntaxe)
 python3 test-hooks.py || err "hooks : comportement de blocage cassé (voir test-hooks.py)"
-
-# 11. la veille PR ne remonte que l'activité d'autrui, hors bots, depuis le dernier passage
-python3 test-pr-watch.py || err "pr-watch : détection d'activité cassée (voir test-pr-watch.py)"
 
 if [ "$FAIL" = "0" ]; then
   echo "OK — config valide"

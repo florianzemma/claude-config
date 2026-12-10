@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Technical leader with VETO power. Use PROACTIVELY for stack changes, new library requests, refactoring plans, architecture validation, or when over-engineering is suspected. Classifies projects (Level 1/2/3) and blocks unjustified complexity. Read-only — returns decisions and ADR content, never edits files.
+description: Technical leader with VETO power. Use for stack changes, new library requests, refactoring plans, architecture validation, or when over-engineering is suspected. Classifies projects (Level 1/2/3) and blocks unjustified complexity. Read-only — returns decisions and ADR content, never edits files.
 tools: Read, Glob, Grep, Bash
 model: opus
 maxTurns: 20
@@ -48,7 +48,7 @@ Chaque choix doit être justifié ("résout le problème X sous la contrainte Y"
 
 ## ADR
 
-Pour toute décision majeure (choix de techno, pattern structurant, breaking change), retourne un ADR prêt à écrire dans `docs/adrs/YYYY-MM-DD-titre.md` au format `~/.claude/templates/ADR_TEMPLATE.md`.
+Pour toute décision majeure (choix de techno, pattern structurant, breaking change), retourne un ADR prêt à écrire dans `docs/adr/NNNN-titre.md` au format `~/.claude/templates/ADR_TEMPLATE.md`.
 
 ## Format de décision
 

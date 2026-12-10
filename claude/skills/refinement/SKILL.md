@@ -33,11 +33,11 @@ Pour chaque ticket en statut **Technical Analysis** assigné à `currentUser()` 
 ### 1. Récupérer les tickets
 
 ```
-jira_get_board_issues(
-  board_id: "161",
+mcp__claude_ai_Atlassian__searchJiraIssuesUsingJql(
+  cloudId: <site Atlassian>,
   jql: "status = 'Technical Analysis' AND assignee = currentUser()",
-  limit: 20,
-  fields: "summary,description,priority,labels,components,comment,customfield_10652,customfield_10016,customfield_10360,parent"
+  maxResults: 20,
+  fields: ["summary", "description", "priority", "labels", "components", "comment", "customfield_10652", "customfield_10016", "customfield_10360", "parent"]
 )
 ```
 
@@ -53,13 +53,14 @@ Pour chaque ticket, déduire à quel repo/app il appartient depuis :
 
 **Mapping connu :**
 
-| Préfixe summary | App / Repo local |
+| Préfixe summary | App / Repo |
 |---|---|
-| `[WebConsole]` | `/home/ext_florian_zemma_gailleton_ext_/webconsole_v2` |
-| `[BSCAN PROD]` | repo séparé — demander à l'utilisateur |
-| `[Assets]` | `/home/ext_florian_zemma_gailleton_ext_/webconsole_v2/apps/assets` |
-| `[Exports]` | `/home/ext_florian_zemma_gailleton_ext_/webconsole_v2/apps/exports` |
-| Inconnu | demander à l'utilisateur |
+| `[WebConsole]` | monorepo webconsole_v2 |
+| `[BSCAN PROD]` | repo séparé |
+| `[Assets]` | webconsole_v2, `apps/assets` |
+| `[Exports]` | webconsole_v2, `apps/exports` |
+
+Le chemin local n'est pas fixe : demande-le à l'utilisateur (préfixe inconnu → demande aussi le repo), puis vérifie sa présence.
 
 **Vérification de présence locale :**
 ```bash
@@ -159,8 +160,9 @@ Mentionner explicitement si l'estimation dépend d'une question bloquante (ex: "
 ### 8. Mettre à jour le ticket Jira
 
 ```
-jira_update_issue(
-  issue_key: "DDP-XXXXX",
+mcp__claude_ai_Atlassian__editJiraIssue(
+  cloudId: <site Atlassian>,
+  issueIdOrKey: "DDP-XXXXX",
   fields: {
     "customfield_10652": "<texte solution technique>",
     "customfield_10016": <nombre>,

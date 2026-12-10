@@ -28,4 +28,4 @@ Problème: description précise
 Fix: code corrigé ou étapes concrètes
 ```
 
-Ne rapporter que les findings réels. Zéro faux positif.
+Ne rapporte que des findings appuyés sur le code lu (fichier:ligne) ; un point plausible mais non confirmé est marqué comme tel, pas omis.

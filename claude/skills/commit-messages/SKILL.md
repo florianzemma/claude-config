@@ -31,7 +31,7 @@ type(scope): description
 
 ## Rules
 
-- Description under 50 characters
+- Subject line (type, scope and description) at most 72 characters
 - Use imperative mood: "add feature" not "added feature"
 - No period at the end
 - Scope is optional but helpful for large codebases

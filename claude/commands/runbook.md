@@ -9,7 +9,7 @@ $ARGUMENTS
 
 Si l'argument est vide ou introuvable dans le code, demande une précision avant de générer. Ne produis jamais un runbook inventé.
 
-Suis ces 4 étapes dans l'ordre. Ne saute aucune.
+Suis ces 4 étapes dans l'ordre.
 
 ---
 

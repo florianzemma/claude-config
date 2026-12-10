@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Review code for quality, security, and plan compliance in a fresh unbiased context. Use PROACTIVELY after each implementation block and before any merge. Read-only — last gate before production. Reports praise/spec/must_fix/concerns/nice_to_have.
+description: Review code for quality, security, and plan compliance in a fresh unbiased context. Use on the finished diff before push or merge — not after each implementation step. Read-only — last gate before production. Reports praise/spec/must_fix/concerns/nice_to_have.
 tools: Read, Glob, Grep, Bash
 model: opus
 maxTurns: 20

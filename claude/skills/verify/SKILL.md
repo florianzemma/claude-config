@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verify that a completed change actually works by exercising it end-to-end — full test suite, typecheck, then drive the real behavior (app, endpoint, CLI, UI) and compare observed behavior against the success criteria. Use PROACTIVELY before declaring any non-trivial implementation done, before committing, and before creating a PR. Never claim "done" without executed evidence.
+description: Verify that a completed change actually works by exercising it end-to-end — full test suite, typecheck, then drive the real behavior (app, endpoint, CLI, UI) and compare observed behavior against the success criteria. Use once, on the finished change, before declaring any non-trivial implementation done. Never claim "done" without executed evidence.
 ---
 
 # Verify — prouver que ça marche
