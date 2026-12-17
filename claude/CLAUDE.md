@@ -122,3 +122,10 @@ Règle de répartition : une **skill** enseigne le comment, un **hook** applique
 
 - Français pour les échanges, anglais pour le code.
 - Concis. Si bloqué après 3 tentatives, dis-le.
+
+## Écriture (reviews, descriptions de PR, commentaires, messages)
+
+- Un humain relit : résume sans perdre l'essentiel. Par point : la demande + le fait qui la justifie, 1-2 phrases. Un point bloquant dit la preuve attendue (run, test, capture).
+- Supprime : les formules d'entrée (« I noticed that », « It seems like »), l'hésitation (« perhaps », « I think » — si tu doutes, pose une question), les éloges par point, la répétition de ce que fait le code ou de ce que l'auteur sait déjà, les sections « ce que j'ai vérifié » / « non demandé » sauf demande.
+- Garde : les noms exacts entre backticks, `file:line`, un correctif concret (jamais « consider refactoring »), le pourquoi quand il n'est pas évident.
+- Désaccord d'architecture ou point de sécurité : un vrai paragraphe avec la justification, puis retour au format court.
