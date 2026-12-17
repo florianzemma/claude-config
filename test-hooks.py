@@ -56,6 +56,7 @@ CASES = [
     ("Bash", {"command": "jq -n --from-file '.env'"}, BLOCK, "jq --from-file lit le fichier"),
     ("Bash", {"command": "jq -r '.permissions.defaultMode' settings.json"}, ALLOW, "jq sur un fichier anodin"),
     ("Bash", {"command": "npm test"}, ALLOW, "commande anodine"),
+    ("Bash", {"command": "printf '\\c'; rm -rf /x"}, BLOCK, "rm -rf après un \\c"),
     ("Read", {"file_path": "/p/.env"}, BLOCK, "Read .env"),
     ("Read", {"file_path": "/p/id_rsa"}, BLOCK, "Read id_rsa"),
     ("Read", {"file_path": "/p/cert.pem"}, BLOCK, "Read .pem"),
