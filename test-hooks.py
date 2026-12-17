@@ -13,6 +13,7 @@ bash ne voit pas ce bug : seul un test de comportement le voit.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,8 @@ CASES = [
     ("Bash", {"command": "touch .git/claude-review/abc"}, BLOCK, "marqueur de review forgé à la main"),
     ("Write|Edit", {"file_path": "/p/.github/workflows/ai.yml",
                     "content": "run: claude -p x\nenv:\n  T: ${{ secrets.T }}"}, ASK, "workflow agent IA + secrets"),
+    ("Write|Edit", {"file_path": "/p/.github/workflows/ai.yml",
+                    "content": "run: claude -p 'a\\c'\nenv:\n  T: ${{ secrets.T }}"}, ASK, "workflow agent IA + secrets avec un \\c"),
     ("Write|Edit", {"file_path": "/p/.github/workflows/ci.yml",
                     "content": "env:\n  T: ${{ secrets.T }}"}, ALLOW, "workflow sans agent IA"),
     ("Write|Edit", {"file_path": "/p/a.ts", "content": COMMENT_BLOCK + "x()"}, BLOCK, "bloc // de 4 lignes"),
@@ -90,19 +93,20 @@ CASES = [
 
 # Hors d'un repo git : le verrou @reviewer dépend de la branche courante, pas du cas testé.
 NEUTRAL_DIR = tempfile.mkdtemp()
+# Claude Code lance les hooks avec /bin/sh : en mode POSIX, echo y transforme les \n d'un JSON en retours ligne.
+HOOK_SHELL = "/bin/sh"
+APPROVED_OUTPUT = "Rien à redire.\nREVIEW_VERDICT: APPROVED"
 
 
-def run_hooks(commands: list[str], tool_input: dict) -> int | str:
+def run_hook(command: str, hook_input: dict, cwd: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run([HOOK_SHELL, "-c", command], input=json.dumps(hook_input), capture_output=True, text=True, cwd=cwd)
+
+
+def run_hooks(commands: list[str], tool_input: dict, cwd: str = NEUTRAL_DIR) -> int | str:
     """Exécute tous les hooks du matcher, comme Claude Code : un exit 2 bloque, un JSON "ask" demande."""
     outcome: int | str = ALLOW
     for command in commands:
-        result = subprocess.run(
-            ["bash", "-c", command],
-            input=json.dumps({"tool_input": tool_input}),
-            capture_output=True,
-            text=True,
-            cwd=NEUTRAL_DIR,
-        )
+        result = run_hook(command, {"tool_input": tool_input}, cwd)
         if result.returncode == BLOCK:
             return BLOCK
         if '"permissionDecision": "ask"' in result.stdout:
@@ -112,9 +116,89 @@ def run_hooks(commands: list[str], tool_input: dict) -> int | str:
     return outcome
 
 
+def git(cwd: str, *args: str) -> str:
+    identity = ["-c", "user.name=test", "-c", "user.email=test@test", "-c", "core.hooksPath=/dev/null"]
+    result = subprocess.run(["git", *identity, *args], cwd=cwd, check=True, capture_output=True, text=True)
+    return result.stdout.strip()
+
+
+def commit_risky_change(repo: str, name: str) -> None:
+    """Un fichier sous agents/ : le verrou exige un @reviewer APPROVED quelle que soit la taille du diff."""
+    os.makedirs(os.path.join(repo, "agents"), exist_ok=True)
+    with open(os.path.join(repo, "agents", f"{name}.md"), "w") as agent_file:
+        agent_file.write(name)
+    git(repo, "add", ".")
+    git(repo, "commit", "-q", "-m", name)
+
+
+def clone_with_risky_branch(root: str, origin: str, name: str) -> str:
+    git(root, "clone", "-q", origin, name)
+    repo = os.path.join(root, name)
+    git(repo, "checkout", "-q", "-b", f"feat/{name}")
+    commit_risky_change(repo, name)
+    return repo
+
+
+def review_as_subagent_stop(stop_hooks: list[str], repo: str) -> None:
+    """Rejoue la fin d'un @reviewer APPROVED : entrée réelle de SubagentStop, sortie finale multi-ligne."""
+    transcript = os.path.join(repo, "..", f"{os.path.basename(repo)}-transcript.jsonl")
+    with open(transcript, "w") as transcript_file:
+        assistant_turn = {"type": "assistant", "message": {"content": [{"type": "text", "text": APPROVED_OUTPUT}]}}
+        transcript_file.write(json.dumps(assistant_turn) + "\n")
+    stop_input = {
+        "hook_event_name": "SubagentStop",
+        "agent_type": "reviewer",
+        "agent_transcript_path": transcript,
+        "cwd": repo,
+        "last_assistant_message": APPROVED_OUTPUT,
+    }
+    for command in stop_hooks:
+        run_hook(command, stop_input, repo)
+
+
+def push_gate_cases(stop_hooks: list[str]) -> tuple[list[tuple[str, str, int, str]], str]:
+    """Repos jetables : le verrou lit le marqueur que SubagentStop écrit, y compris depuis un worktree."""
+    root = tempfile.mkdtemp()
+    origin = os.path.join(root, "origin.git")
+    git(root, "init", "-q", "--bare", "-b", "main", origin)
+    git(root, "clone", "-q", origin, "seed")
+    seed = os.path.join(root, "seed")
+    with open(os.path.join(seed, "README.md"), "w") as readme:
+        readme.write("seed")
+    git(seed, "add", ".")
+    git(seed, "commit", "-q", "-m", "seed")
+    git(seed, "push", "-q", "origin", "HEAD:main")
+
+    reviewed = clone_with_risky_branch(root, origin, "reviewed")
+    unreviewed = clone_with_risky_branch(root, origin, "unreviewed")
+    review_as_subagent_stop(stop_hooks, reviewed)
+    worktree = os.path.join(root, "worktree")
+    git(unreviewed, "worktree", "add", "-q", "-b", "feat/worktree", worktree)
+    commit_risky_change(worktree, "worktree")
+    review_as_subagent_stop(stop_hooks, worktree)
+
+    return [
+        (unreviewed, "git push", BLOCK, "push sans review"),
+        (reviewed, "git push", ALLOW, "push après review APPROVED (marqueur écrit par SubagentStop)"),
+        (worktree, "git push", ALLOW, "push depuis un worktree après review APPROVED"),
+    ], worktree
+
+
+def check_gate(bash_hooks: list[str], cases: list[tuple[str, str, int, str]]) -> int:
+    failures = 0
+    for cwd, command, expected, label in cases:
+        outcome = run_hooks(bash_hooks, {"command": command}, cwd)
+        if outcome != expected:
+            print(f"FAIL: verrou @reviewer devait donner {expected} — {label} (obtenu {outcome})")
+            failures += 1
+    return failures
+
+
 def main() -> int:
-    hooks = json.load(open("claude/settings.json"))["hooks"]["PreToolUse"]
+    all_hooks = json.load(open("claude/settings.json"))["hooks"]
+    hooks = all_hooks["PreToolUse"]
     scripts = {m.get("matcher"): [h["command"] for h in m["hooks"]] for m in hooks}
+    stop_hooks = [h["command"] for m in all_hooks["SubagentStop"] if m.get("matcher") == "reviewer" for h in m["hooks"]]
 
     failures = 0
     for matcher, tool_input, expected, label in CASES:
@@ -128,6 +212,11 @@ def main() -> int:
         if outcome != expected:
             print(f"FAIL: hook {matcher} devait donner {expected} — {label} (obtenu {outcome})")
             failures += 1
+
+    gate_cases, worktree = push_gate_cases(stop_hooks)
+    failures += check_gate(scripts["Bash"], gate_cases)
+    commit_risky_change(worktree, "after-review")
+    failures += check_gate(scripts["Bash"], [(worktree, "git push", BLOCK, "nouveau commit dans le worktree après la review")])
 
     return 1 if failures else 0
 
