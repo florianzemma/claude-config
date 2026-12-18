@@ -27,11 +27,17 @@ link_versioned_skills() {
     echo "unlinked: $skills_dir (dossier réel désormais)"
   fi
   mkdir -p "$skills_dir"
+  git -C "$REPO_DIR" rev-parse --is-inside-work-tree >/dev/null
   for skill in $(git -C "$REPO_DIR" ls-files skills | cut -d/ -f2 | sort -u); do
+    if [ -e "$skills_dir/$skill" ] && [ ! -L "$skills_dir/$skill" ]; then
+      mkdir -p "$TARGET/skills.bak"
+      mv "$skills_dir/$skill" "$TARGET/skills.bak/$skill"
+      echo "backup: $skills_dir/$skill → $TARGET/skills.bak/$skill"
+    fi
     link "skills/$skill"
   done
   for entry in "$skills_dir"/*; do
-    if [ -L "$entry" ] && [ ! -e "$entry" ]; then
+    if [ -L "$entry" ] && [ ! -e "$entry" ] && [[ "$(readlink "$entry")" == "$REPO_DIR/skills/"* ]]; then
       rm "$entry"
       echo "pruned: $entry (skill retirée du repo)"
     fi
