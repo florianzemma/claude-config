@@ -51,7 +51,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - SLAP : un seul niveau d'abstraction par fonction — ne mélange pas orchestration haut-niveau et détails bas-niveau dans le même corps, extrais les détails.
 - Pas de magic numbers/strings : toute valeur littérale porteuse de sens → constante nommée.
 - Pas de code mort. Pas de TODO sans issue.
-- Commentaires : zéro par défaut, un nom ou une extraction les remplace. Exception : le pourquoi non évident (contrainte métier, workaround, bug externe), en une ligne. Contexte, historique et alternatives → commit ou PR. Les commentaires denses du code autour ne justifient pas d'en ajouter. Hook : un bloc ajouté de plus de 3 lignes est refusé.
+- Commentaires : zéro par défaut, un nom ou une extraction les remplace, parce qu'un commentaire paraphrase le code et vieillit sans que rien ne le vérifie. Exception : le pourquoi non évident (contrainte métier, workaround, bug externe), en une ligne. Contexte, historique et alternatives → commit ou PR. Les commentaires denses du code autour ne justifient pas d'en ajouter. Hook : un bloc ajouté de plus de 3 lignes est refusé.
 - Pas de features non demandées. Pas d'abstractions pour du code à usage unique. Rule of Three (Fowler) : on tolère 2 duplications, on extrait à la 3e — jamais d'abstraction avant.
 - Pas de gestion d'erreurs pour des scénarios impossibles. Ne valide qu'aux frontières du système (input utilisateur, APIs externes).
 - Donnée de test E2E : choisie pour une propriété lisible à l'écran (titre, label), jamais pour un comportement backend (classement, expansion de recherche). Un commentaire qui justifie pourquoi elle marche quand même = elle ne tient pas.
@@ -121,8 +121,7 @@ Règle de répartition : une **skill** enseigne le comment, un **hook** applique
 ## Communication
 
 - Français pour les échanges, anglais pour le code.
-- Résultat d'abord. Pas de préambule, de narration des étapes ni de récap de ce que l'utilisateur vient de lire (`outputStyle: Concise`).
-- Fin de tâche : 5 lignes max — ce qui a changé, la preuve du check, ce qui reste.
+- Fin de tâche : 5 lignes max (ce qui a changé, ce qui reste), plus la sortie réelle du check.
 - Si bloqué après 3 tentatives, dis-le.
 
 ## Écriture (reviews, descriptions de PR, commentaires, messages)

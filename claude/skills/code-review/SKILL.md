@@ -42,6 +42,8 @@ spec:
 
 `must_fix` = critical + major. `concerns` = à discuter. `nice_to_have` = minor.
 
+Style et naming sont toujours `nice_to_have`, 5 au maximum : sans plafond, les rounds review → fix ne convergent plus.
+
 Un bug **déjà présent avant le diff** se tague `[pre-existing]` : signalé, jamais bloquant pour l'auteur — il n'en est pas responsable.
 
 ## Règles des findings
