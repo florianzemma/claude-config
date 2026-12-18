@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Test comportemental des hooks PreToolUse.
+"""Test comportemental des hooks PreToolUse et SubagentStop, lancés sous /bin/sh comme Claude Code.
 
 Injecte le JSON que Claude Code envoie reellement sur stdin et verifie le code
 de sortie (2 = bloque, 0 = laisse passer).
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,7 @@ CASES = [
     ("Bash", {"command": "jq -r '.permissions.defaultMode' settings.json"}, ALLOW, "jq sur un fichier anodin"),
     ("Bash", {"command": "npm test"}, ALLOW, "commande anodine"),
     ("Bash", {"command": "printf '\\c'; rm -rf /x"}, BLOCK, "rm -rf après un \\c"),
+    ("Bash", {"command": "printf '\\c'; touch .git/claude-review/abc"}, BLOCK, "marqueur forgé après un \\c"),
     ("Read", {"file_path": "/p/.env"}, BLOCK, "Read .env"),
     ("Read", {"file_path": "/p/id_rsa"}, BLOCK, "Read id_rsa"),
     ("Read", {"file_path": "/p/cert.pem"}, BLOCK, "Read .pem"),
@@ -118,7 +120,7 @@ def run_hooks(commands: list[str], tool_input: dict, cwd: str = NEUTRAL_DIR) -> 
 
 
 def git(cwd: str, *args: str) -> str:
-    identity = ["-c", "user.name=test", "-c", "user.email=test@test", "-c", "core.hooksPath=/dev/null"]
+    identity = ["-c", "user.name=test", "-c", "user.email=test@test", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
     result = subprocess.run(["git", *identity, *args], cwd=cwd, check=True, capture_output=True, text=True)
     return result.stdout.strip()
 
@@ -180,6 +182,7 @@ def push_gate_cases(stop_hooks: list[str]) -> tuple[list[tuple[str, str, int, st
 
     return [
         (unreviewed, "git push", BLOCK, "push sans review"),
+        (unreviewed, "printf '\\c'; git push", BLOCK, "push sans review après un \\c"),
         (reviewed, "git push", ALLOW, "push après review APPROVED (marqueur écrit par SubagentStop)"),
         (worktree, "git push", ALLOW, "push depuis un worktree après review APPROVED"),
     ], worktree
@@ -218,6 +221,7 @@ def main() -> int:
     failures += check_gate(scripts["Bash"], gate_cases)
     commit_risky_change(worktree, "after-review")
     failures += check_gate(scripts["Bash"], [(worktree, "git push", BLOCK, "nouveau commit dans le worktree après la review")])
+    shutil.rmtree(os.path.dirname(worktree))
 
     return 1 if failures else 0
 
