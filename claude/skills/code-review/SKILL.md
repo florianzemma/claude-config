@@ -129,8 +129,7 @@ Règle : si ta conclusion contredit une observation directe (l'app, le code lu, 
 - [ ] Coverage meets project threshold
 
 ### Documentation
-- [ ] Complex logic has comments explaining WHY
-- [ ] Public APIs have JSDoc/docstrings
+- [ ] No comment that paraphrases the code; a non-obvious WHY fits in one line (flag added blocks, never ask for more comments)
 - [ ] README updated if needed
 
 ## Review Tone
