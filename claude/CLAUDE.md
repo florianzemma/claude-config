@@ -19,8 +19,8 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 ## Avant de coder
 
 - Si la tâche est ambiguë, pose la question — ne choisis pas une interprétation silencieusement.
-- Si plusieurs lectures sont possibles, présente-les toutes. Attends la validation.
-- Énonce tes hypothèses explicitement. Si tu en fais une grosse, signale-la.
+- Si plusieurs lectures sont possibles, présente-les, une ligne chacune. Attends la validation.
+- Énonce les hypothèses qui changent le résultat, une ligne chacune. Si tu en fais une grosse, signale-la.
 - Si une approche plus simple existe, dis-le. Pousse en arrière si c'est justifié.
 - Si tu bloques ou es confus, nomme le blocage — ne hallucine pas une solution.
 - Avant d'affirmer qu'un comportement existe déjà (« c'est déjà fait », « rien à faire ») : trace **tous** les chemins toi-même — ne conclus pas sur le résumé d'un seul subagent qui n'a vu qu'un chemin. Le code lu ≠ ce qui tourne (branche/version déployée). **Si ta conclusion contredit une observation directe de l'utilisateur sur l'app, son observation fait foi** : ré-investigue, ne défends pas ta lecture.
@@ -46,12 +46,12 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 - TypeScript strict, zéro `any`.
 - Fonctions ≤ 50 lignes — le **corps logique** uniquement : le JSX d'un composant React ne compte pas. Un composant se juge sur la complexité cyclomatique/cognitive et le nombre de responsabilités, jamais sur sa longueur. Découper du JSX plat en sous-composants à usage unique pour tenir un quota est un anti-pattern (cf. « pas d'abstractions pour du code à usage unique »). Signaux de découpage réels : plusieurs responsabilités dans le composant, logique métier mêlée au rendu (→ extraire en hook), bloc JSX réellement réutilisé (Rule of Three). Complexité cyclomatique ≤ 10, cognitive ≤ 15, imbrication ≤ 4, paramètres ≤ 4, fichiers ≤ 500 lignes, duplication ≤ 3 %. Ces seuils font autorité — skills et agents s'y réfèrent, ne les recopient pas. Early returns. Un fichier = une responsabilité.
-- Nouveau helper (geste, appel driver/API, retry) : trouve d'abord le plus proche existant dans le repo (`grep` sur l'appel bas niveau, ex. `action('pointer'`) et reprends ses paramètres ; toute divergence porte sa raison dans le code.
+- Nouveau helper (geste, appel driver/API, retry) : trouve d'abord le plus proche existant dans le repo (`grep` sur l'appel bas niveau, ex. `action('pointer'`) et reprends ses paramètres ; toute divergence porte son pourquoi en une ligne à l'appel, le contexte va dans le commit.
 - Design simple (Beck), dans l'ordre : 1) passe les tests · 2) révèle l'intention · 3) zéro duplication · 4) minimum d'éléments. L'ordre prime : la clarté avant la concision.
 - SLAP : un seul niveau d'abstraction par fonction — ne mélange pas orchestration haut-niveau et détails bas-niveau dans le même corps, extrais les détails.
 - Pas de magic numbers/strings : toute valeur littérale porteuse de sens → constante nommée.
 - Pas de code mort. Pas de TODO sans issue.
-- Commentaires : aligne-toi sur la densité et le style de commentaires du code autour. Sans précédent dans le repo : seulement pour la logique métier non évidente, la JSDoc d'API publique et les workarounds temporaires — un code plus clair vaut mieux qu'un commentaire.
+- Commentaires : zéro par défaut, un nom ou une extraction les remplace, parce qu'un commentaire paraphrase le code et vieillit sans que rien ne le vérifie. Exception : le pourquoi non évident (contrainte métier, workaround, bug externe), en une ligne. Contexte, historique et alternatives → commit ou PR. Les commentaires denses du code autour ne justifient pas d'en ajouter. Hook (filet partiel : lignes `//`, `#`, `*` ; ni docstrings Python ni JSX) : plus de 3 lignes de commentaire nouvelles d'affilée sont refusées, sauf un bloc JSDoc `/**` avec tags d'API publique.
 - Pas de features non demandées. Pas d'abstractions pour du code à usage unique. Rule of Three (Fowler) : on tolère 2 duplications, on extrait à la 3e — jamais d'abstraction avant.
 - Pas de gestion d'erreurs pour des scénarios impossibles. Ne valide qu'aux frontières du système (input utilisateur, APIs externes).
 - Donnée de test E2E : choisie pour une propriété lisible à l'écran (titre, label), jamais pour un comportement backend (classement, expansion de recherche). Un commentaire qui justifie pourquoi elle marche quand même = elle ne tient pas.
@@ -121,7 +121,8 @@ Règle de répartition : une **skill** enseigne le comment, un **hook** applique
 ## Communication
 
 - Français pour les échanges, anglais pour le code.
-- Concis. Si bloqué après 3 tentatives, dis-le.
+- Fin de tâche : 5 lignes max (ce qui a changé, ce qui reste), plus la sortie réelle du check.
+- Si bloqué après 3 tentatives, dis-le.
 
 ## Écriture (reviews, descriptions de PR, commentaires, messages)
 

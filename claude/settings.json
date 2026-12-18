@@ -93,6 +93,10 @@
           {
             "type": "command",
             "command": "command -v jq >/dev/null 2>&1 || exit 0\nINPUT=$(cat)\nFILE=$(echo \"$INPUT\" | jq -r '.tool_input.file_path // empty')\ncase \"$FILE\" in\n  */.github/workflows/*.yml|*/.github/workflows/*.yaml|.github/workflows/*.yml|.github/workflows/*.yaml) ;;\n  *) exit 0 ;;\nesac\nNEW_CONTENT=$(echo \"$INPUT\" | jq -r '[.tool_input.content, .tool_input.new_string] | map(select(. != null)) | join(\"\\n\")')\nRESULTING_CONTENT=\"$(cat \"$FILE\" 2>/dev/null)\n$NEW_CONTENT\"\nAI_AGENT_PATTERN='claude[[:space:]]+-p|claude-code|cursor-agent|setup-cursor-cli|anthropic-ai/|codex[[:space:]]+exec|gemini[[:space:]]+-p'\necho \"$RESULTING_CONTENT\" | grep -qE \"$AI_AGENT_PATTERN\" || exit 0\necho \"$RESULTING_CONTENT\" | grep -qE 'secrets\\.' || exit 0\nREASON=\"Workflow avec agent IA ET secrets ($FILE). Les secrets ne doivent pas être dans l'env de l'agent : step/job séparé, l'agent ne reçoit que des fichiers. Confirme seulement si c'est le cas et validé par l'équipe.\"\njq -n --arg reason \"$REASON\" '{hookSpecificOutput: {hookEventName: \"PreToolUse\", permissionDecision: \"ask\", permissionDecisionReason: $reason}}'\n"
+          },
+          {
+            "type": "command",
+            "command": "command -v jq >/dev/null 2>&1 || exit 0\nINPUT=$(cat)\nFILE=$(echo \"$INPUT\" | jq -r '.tool_input.file_path // empty')\ncase \"$FILE\" in\n  *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.go|*.rs|*.java|*.kt|*.swift|*.cs|*.php|*.css|*.scss) COMMENT_STYLE=slash ;;\n  *.py|*.sh|*.bash|*.zsh|*.rb) COMMENT_STYLE=hash ;;\n  *) exit 0 ;;\nesac\nNEW_TEXT=$(echo \"$INPUT\" | jq -r '.tool_input.content // .tool_input.new_string // empty')\n[ -n \"$NEW_TEXT\" ] || exit 0\nOLD_TEXT=\"\"\n[ -f \"$FILE\" ] && OLD_TEXT=$(cat \"$FILE\")\nMAX_COMMENT_LINES=3\nFIRST_LINE=$(awk -v max=\"$MAX_COMMENT_LINES\" -v style=\"$COMMENT_STYLE\" '\nfunction trim(text) { sub(/^[ \\t]+/, \"\", text); sub(/[ \\t\\r]+$/, \"\", text); return text }\nfunction is_comment(text) {\n  if (style == \"hash\") return text ~ /^#/ && text !~ /^#!/\n  return text ~ /^(\\/\\/|\\/\\*|\\*)/\n}\nfunction flush() {\n  if (added > max && !jsdoc && found == \"\") found = first\n  added = 0; jsdoc = 0; opener = \"\"\n}\nBEGIN { found = \"\" }\nFNR == NR { seen[trim($0)] = 1; next }\n{\n  line = trim($0)\n  if (!is_comment(line)) { flush(); next }\n  if (opener == \"\") opener = line\n  if (opener ~ /^\\/\\*\\*/ && line ~ /^\\* @[a-zA-Z]+/) jsdoc = 1\n  if (line in seen) next\n  if (added == 0) first = line\n  added++\n}\nEND { flush(); print found }\n' <(printf '%s\\n' \"$OLD_TEXT\") <(printf '%s\\n' \"$NEW_TEXT\"))\n[ -z \"$FIRST_LINE\" ] && exit 0\necho \"BLOQUÉ : bloc de commentaire de plus de $MAX_COMMENT_LINES lignes ajouté dans $FILE (« $FIRST_LINE »). Garde le pourquoi en une ligne ; le contexte va dans le commit ou la PR.\" >&2\nexit 2\n"
           }
         ]
       }
@@ -169,5 +173,6 @@
   },
   "attribution": {
     "commit": ""
-  }
+  },
+  "outputStyle": "Concise"
 }

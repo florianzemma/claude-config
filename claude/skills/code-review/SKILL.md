@@ -42,6 +42,8 @@ spec:
 
 `must_fix` = critical + major. `concerns` = à discuter. `nice_to_have` = minor.
 
+Style et naming sont toujours `nice_to_have`, 5 au maximum : sans plafond, les rounds review → fix ne convergent plus.
+
 Un bug **déjà présent avant le diff** se tague `[pre-existing]` : signalé, jamais bloquant pour l'auteur — il n'en est pas responsable.
 
 ## Règles des findings
@@ -129,8 +131,7 @@ Règle : si ta conclusion contredit une observation directe (l'app, le code lu, 
 - [ ] Coverage meets project threshold
 
 ### Documentation
-- [ ] Complex logic has comments explaining WHY
-- [ ] Public APIs have JSDoc/docstrings
+- [ ] No comment that paraphrases the code; a non-obvious WHY fits in one line (flag added blocks, never ask for more comments)
 - [ ] README updated if needed
 
 ## Review Tone

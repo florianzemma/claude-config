@@ -9,7 +9,7 @@ Status possibles : IN_PROGRESS, COMPLETED, BLOCKED, APPROVED, REJECTED, CHANGES_
 
 ## Retour au main loop
 
-Un agent ne dispatche pas d'autres agents : il termine par un rapport structuré, le **main loop** décide de la suite. Chaque rapport final contient : résumé, fichiers modifiés (si applicable), points d'attention, prochaine étape recommandée.
+Un agent ne dispatche pas d'autres agents : il termine par un rapport structuré, le **main loop** décide de la suite. Chaque rapport final contient : résumé, fichiers modifiés (si applicable), points d'attention, prochaine étape recommandée, et la sortie réelle des checks lancés. Résultat d'abord, sans préambule ni narration des étapes : le style `Concise` ne s'applique pas aux subagents.
 
 ## Escalade (décidée par le main loop)
 

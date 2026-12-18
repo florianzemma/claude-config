@@ -19,6 +19,11 @@ import tempfile
 
 BLOCK, ALLOW, ASK = 2, 0, "ask"
 
+COMMENT_BLOCK = "// a\n// b\n// c\n// d\n"
+FILE_WITH_COMMENT_BLOCK = tempfile.mkdtemp() + "/legacy.ts"
+with open(FILE_WITH_COMMENT_BLOCK, "w") as fixture:
+    fixture.write(COMMENT_BLOCK + "const x = 1\n")
+
 CASES = [
     ("Bash", {"command": "git push origin main"}, BLOCK, "push direct sur main"),
     ("Bash", {"command": "git push --force origin feat"}, BLOCK, "force-push sans lease"),
@@ -65,6 +70,21 @@ CASES = [
                     "content": "run: claude -p x\nenv:\n  T: ${{ secrets.T }}"}, ASK, "workflow agent IA + secrets"),
     ("Write|Edit", {"file_path": "/p/.github/workflows/ci.yml",
                     "content": "env:\n  T: ${{ secrets.T }}"}, ALLOW, "workflow sans agent IA"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": COMMENT_BLOCK + "x()"}, BLOCK, "bloc // de 4 lignes"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": "// a\n// b\n// c\nx()"}, ALLOW, "bloc // de 3 lignes"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "old_string": "x()",
+                    "new_string": "/*\n * a\n * b\n */\nx()"}, BLOCK, "bloc /* */ ajouté par Edit"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": "/**\n * a\n * @param b c\n * d\n */"}, ALLOW, "JSDoc avec tag"),
+    ("Write|Edit", {"file_path": "/p/a.py", "content": "# a\n# b\n# c\n# d\nx()"}, BLOCK, "bloc # Python"),
+    ("Write|Edit", {"file_path": "/p/a.sh", "content": "#!/bin/bash\n# a\n# b\n# c\nx"}, ALLOW, "shebang hors bloc"),
+    ("Write|Edit", {"file_path": "/p/a.md", "content": "# a\n# b\n# c\n# d"}, ALLOW, "titres Markdown"),
+    ("Write|Edit", {"file_path": "/p/a.css", "content": "#a {}\n#b {}\n#c {}\n#d {}"}, ALLOW, "sélecteurs CSS #id"),
+    ("Write|Edit", {"file_path": FILE_WITH_COMMENT_BLOCK, "old_string": "const x = 1",
+                    "new_string": COMMENT_BLOCK + "const x = 2"}, ALLOW, "bloc déjà présent dans le fichier"),
+    ("Write|Edit", {"file_path": FILE_WITH_COMMENT_BLOCK, "old_string": "// d",
+                    "new_string": "// d (2021)"}, ALLOW, "une ligne d'un bloc existant modifiée"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": COMMENT_BLOCK + "// @ts-expect-error\nx()"}, BLOCK, "un @ ne dispense pas le bloc"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": "// a\r\n// b\r\n// c\r\n// d\r\nx()"}, BLOCK, "bloc en fins de ligne CRLF"),
 ]
 
 
