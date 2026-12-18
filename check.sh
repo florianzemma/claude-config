@@ -8,7 +8,7 @@ err() { echo "FAIL: $*"; FAIL=1; }
 # 1. settings.json est un JSON valide
 python3 -m json.tool claude/settings.json >/dev/null 2>&1 || err "claude/settings.json : JSON invalide"
 
-# 2. chaque hook est du bash syntaxiquement valide
+# 2. chaque hook passe /bin/sh -n (niveau supérieur seulement : un $(...) n'est parsé qu'à l'exécution)
 python3 - <<'EOF' || FAIL=1
 import json, subprocess, sys, tempfile, os
 ok = True
@@ -20,10 +20,10 @@ for event, groups in cfg.get("hooks", {}).items():
             with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as f:
                 f.write(cmd)
                 path = f.name
-            r = subprocess.run(["bash", "-n", path], capture_output=True, text=True)
+            r = subprocess.run(["/bin/sh", "-n", path], capture_output=True, text=True)
             os.unlink(path)
             if r.returncode != 0:
-                print(f"FAIL: hook {event} : bash invalide — {r.stderr.strip()}")
+                print(f"FAIL: hook {event} : invalide sous /bin/sh — {r.stderr.strip()}")
                 ok = False
 sys.exit(0 if ok else 1)
 EOF
