@@ -85,6 +85,7 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 | Skill | Modèle | Usage |
 |---|---|---|
 | `verify` | — | **Auto-invoquée** avant de déclarer une tâche terminée : tests + typecheck + exercer le comportement réel, verdict avec preuves |
+| `create-verification-skill` | — | Génère ou maintient le skill `verify` propre à un projet (launch, doctor, drive, preuves, job CI équivalent, cleanup) et sa feature map ; validé par un run complet |
 | `retro` | — | **Auto-invoquée** en fin de tâche avec corrections : transforme chaque friction en règle CLAUDE.md ou hook (compounding engineering) |
 | `brainstorming` | opus | *Désactivée.* Design et spec avant d'implémenter |
 | `code-review` | opus | Revue staff-engineer + contexte Jira + commentaires inline GitLab |
