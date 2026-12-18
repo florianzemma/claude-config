@@ -57,7 +57,7 @@ for c in $(grep -oE '`/[a-z][a-z-]+`' claude/CLAUDE.md | tr -d '\`/' | sort -u);
 done
 
 # 9. chaque skill listée dans CLAUDE.md existe
-for s in $(grep -oE '`(verify|retro|brainstorming|code-review|code-quality|db-migration|commit-messages|pr-desc|release-notes|refinement)`' claude/CLAUDE.md | tr -d '\`' | sort -u); do
+for s in $(grep -oE '`(verify|retro|create-verification-skill|brainstorming|code-review|code-quality|db-migration|commit-messages|pr-desc|release-notes|refinement)`' claude/CLAUDE.md | tr -d '\`' | sort -u); do
   [ -d "claude/skills/$s" ] || err "skill $s listée dans CLAUDE.md mais claude/skills/$s/ absent"
 done
 

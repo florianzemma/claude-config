@@ -110,7 +110,7 @@ Pour la recherche/lecture massive : built-in `Explore`. Pour la planification : 
 
 ## Skills & commands
 
-Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `code-review`, `commit-messages`, `pr-desc`.
+Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `create-verification-skill` (génère/maintient le `verify` d'un projet + feature map), `code-review`, `commit-messages`, `pr-desc`.
 Désactivées dans `settings.json` (`skillOverrides`, réactiver avant usage) : `brainstorming`, `code-quality`, `db-migration`, `release-notes`, `refinement`.
 Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/review`, `/runbook`, `/security-review`, `/tdd`, `/worklog-jira`.
 

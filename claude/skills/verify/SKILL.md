@@ -13,7 +13,7 @@ But : prouver que le changement **marche**, pas seulement qu'il compile. "Les te
 
 2. **Checks statiques** — suite de tests complète (pas juste les nouveaux tests) + typecheck + linter du projet. Un échec = stop, corrige avant de passer à l'étape 3.
 
-3. **Exercer le changement réel** — lancer l'app compte plus que les tests. Si le projet a son propre `.claude/skills/verify` (comment booter l'app, le simulateur, les fixtures) ou une feature map, suis-les en priorité. S'il n'en a pas et que démarrer l'app t'a coûté des essais, propose d'en créer un. Sinon, choisis selon la surface touchée :
+3. **Exercer le changement réel** — lancer l'app compte plus que les tests. Si le projet a son propre `.claude/skills/verify` (comment booter l'app, le simulateur, les fixtures) ou une feature map, suis-les en priorité. S'il n'en a pas et que démarrer l'app t'a coûté des essais, propose de le générer (skill `create-verification-skill`). Sinon, choisis selon la surface touchée :
    - API : démarre le serveur, appelle l'endpoint (`curl`), vérifie la réponse nominale ET un cas d'erreur
    - UI : lance l'app, navigue le flux touché, screenshot si possible
    - CLI/script : exécute avec un input réaliste
