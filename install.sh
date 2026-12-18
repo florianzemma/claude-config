@@ -18,11 +18,31 @@ link() {
   echo "linked: $dst → $src"
 }
 
+# Skills tierces (plugins, sync, outils) s'installent dans ~/.claude/skills : ce dossier reste
+# hors du repo, seules les skills versionnées y sont liées une par une.
+link_versioned_skills() {
+  local skills_dir="$TARGET/skills"
+  if [ -L "$skills_dir" ]; then
+    rm "$skills_dir"
+    echo "unlinked: $skills_dir (dossier réel désormais)"
+  fi
+  mkdir -p "$skills_dir"
+  for skill in $(git -C "$REPO_DIR" ls-files skills | cut -d/ -f2 | sort -u); do
+    link "skills/$skill"
+  done
+  for entry in "$skills_dir"/*; do
+    if [ -L "$entry" ] && [ ! -e "$entry" ]; then
+      rm "$entry"
+      echo "pruned: $entry (skill retirée du repo)"
+    fi
+  done
+}
+
 link CLAUDE.md
 link AGENT_STANDARDS.md
 link agents
 link commands
-link skills
+link_versioned_skills
 link templates
 link statusline-command.sh
 
