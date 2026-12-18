@@ -10,7 +10,7 @@ cd claude-config
 ./install.sh
 ```
 
-`install.sh` symlinke `claude/` vers `~/.claude/` — le repo devient la source de vérité, un `git pull` met à jour la config globale instantanément. **Exception : `settings.json` n'est jamais symlinké ni écrasé** (le fichier global peut contenir des secrets locaux — tokens, env) ; le script affiche un diff pour merger à la main.
+`install.sh` symlinke `claude/` vers `~/.claude/` — le repo devient la source de vérité, un `git pull` met à jour la config globale instantanément. `~/.claude/skills/` reste un vrai dossier où chaque skill versionnée est liée une par une : les skills installées par des outils tiers y atterrissent hors du repo. Nouvelle skill : la créer dans `claude/skills/` du repo, `git add`, puis relancer `install.sh` (seules les skills suivies par git sont liées). **Exception : `settings.json` n'est jamais symlinké ni écrasé** (le fichier global peut contenir des secrets locaux — tokens, env) ; le script affiche un diff pour merger à la main.
 
 ## Structure
 
