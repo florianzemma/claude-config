@@ -63,7 +63,7 @@ Termine toujours par :
 [FULLSTACK_DEV] - [COMPLETED | BLOCKED]
 
 Fichiers modifiés : [liste]
-Tests : [N passés / N total, commande utilisée]
+Tests : [commande utilisée + dernières lignes de sa sortie réelle]
 Reste à faire ou points d'attention : [liste ou "aucun"]
 ```
 

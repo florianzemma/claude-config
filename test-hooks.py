@@ -81,6 +81,10 @@ CASES = [
     ("Write|Edit", {"file_path": "/p/a.css", "content": "#a {}\n#b {}\n#c {}\n#d {}"}, ALLOW, "sélecteurs CSS #id"),
     ("Write|Edit", {"file_path": FILE_WITH_COMMENT_BLOCK, "old_string": "const x = 1",
                     "new_string": COMMENT_BLOCK + "const x = 2"}, ALLOW, "bloc déjà présent dans le fichier"),
+    ("Write|Edit", {"file_path": FILE_WITH_COMMENT_BLOCK, "old_string": "// d",
+                    "new_string": "// d (2021)"}, ALLOW, "une ligne d'un bloc existant modifiée"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": COMMENT_BLOCK + "// @ts-expect-error\nx()"}, BLOCK, "un @ ne dispense pas le bloc"),
+    ("Write|Edit", {"file_path": "/p/a.ts", "content": "// a\r\n// b\r\n// c\r\n// d\r\nx()"}, BLOCK, "bloc en fins de ligne CRLF"),
 ]
 
 
