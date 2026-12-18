@@ -41,7 +41,17 @@
       "Read(**/.netrc)",
       "Read(**/credentials)",
       "Read(**/credentials.*)",
-      "Read(//proc/**)"
+      "Read(//proc/**)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git restore *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git branch -D *)",
+      "Bash(gh pr merge *)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)"
     ],
     "defaultMode": "auto"
   },
