@@ -171,7 +171,9 @@
     "release-notes": "off"
   },
   "attribution": {
-    "commit": ""
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   },
   "outputStyle": "Concise",
   "enabledPlugins": {
