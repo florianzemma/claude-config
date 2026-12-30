@@ -68,7 +68,6 @@ Pour la recherche/lecture massive : subagent built-in `Explore`.
 | `/commit` | Commit conventionnel depuis git diff (haiku) |
 | `/create-pr` | Branche + commit + PR via gh CLI |
 | `/plan` | Plan structuré dans PLAN.md avant d'implémenter |
-| `/review` | Review staff-engineer — délègue à la skill code-review |
 | `/security-review` | Audit OWASP Top 10 sur les changements (opus) |
 | `/tdd` | Cycle red → green → refactor strict |
 | `/debug` | Débogage systématique en 5 étapes |
@@ -87,7 +86,7 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`) 
 | `create-verification-skill` | — | Génère ou maintient le skill `verify` propre à un projet (launch, doctor, drive, preuves, job CI équivalent, cleanup) et sa feature map ; validé par un run complet |
 | `retro` | — | **Auto-invoquée** en fin de tâche avec corrections : transforme chaque friction en règle CLAUDE.md ou hook (compounding engineering) |
 | `brainstorming` | opus | *Désactivée.* Design et spec avant d'implémenter |
-| `code-review` | opus | Revue staff-engineer + contexte Jira + commentaires inline GitLab |
+| `review-standards` | opus | Standards de review lus par `@reviewer` + commentaires inline GitLab. Ne porte pas le nom `code-review`, pour ne pas masquer la version intégrée |
 | `code-quality` | sonnet | *Désactivée.* Dette technique, patterns, seuils de complexité |
 | `db-migration` | — | *Désactivée* (plus d'auto-invocation). Schéma Prisma ou migration : expand/migrate/contract, zéro perte de données |
 | `commit-messages` | haiku | Conventions de messages git |

@@ -50,14 +50,14 @@ for a in $(grep -rhoE '@[a-z][a-z-]+' claude/CLAUDE.md claude/AGENT_STANDARDS.md
 done
 
 # 8. chaque `/command` listée dans CLAUDE.md existe
-BUILTIN_COMMANDS=" effort compact clear rewind context mcp "
+BUILTIN_COMMANDS=" effort compact clear rewind context mcp code-review "
 for c in $(grep -oE '`/[a-z][a-z-]+`' claude/CLAUDE.md | tr -d '\`/' | sort -u); do
   case "$BUILTIN_COMMANDS" in *" $c "*) continue ;; esac
   [ -f "claude/commands/$c.md" ] || err "command /$c listée dans CLAUDE.md mais claude/commands/$c.md absent"
 done
 
 # 9. chaque skill listée dans CLAUDE.md existe
-for s in $(grep -oE '`(verify|retro|create-verification-skill|brainstorming|code-review|code-quality|db-migration|commit-messages|pr-desc|release-notes)`' claude/CLAUDE.md | tr -d '\`' | sort -u); do
+for s in $(grep -oE '`(verify|retro|create-verification-skill|brainstorming|review-standards|code-quality|db-migration|commit-messages|pr-desc|release-notes)`' claude/CLAUDE.md | tr -d '\`' | sort -u); do
   [ -d "claude/skills/$s" ] || err "skill $s listée dans CLAUDE.md mais claude/skills/$s/ absent"
 done
 

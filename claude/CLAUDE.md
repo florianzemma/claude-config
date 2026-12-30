@@ -7,7 +7,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 - **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan et l'état dans PLAN.md (survit aux compactions).
 - **Tâche longue** : donne le résultat attendu, les contraintes et le check qui prouve la fin ; le chemin reste ouvert. Ne découpe en phases que si l'ordre compte (migration, release) ou si je dois valider entre deux.
 - **Subagents pour la recherche** : seulement quand la lecture noierait le contexte principal (dizaines de fichiers, logs) → Explore, `model: "sonnet"`. Quelques fichiers se lisent directement.
-- **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais. Diff CI/agents/skills ou > 400 lignes : push et `gh pr create` bloqués par hook sans @reviewer APPROVED sur le HEAD. Brief du reviewer = demande d'origine + diff + repo de référence, jamais « design déjà décidé » ni mes justifications : le périmètre doit rester attaquable.
+- **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/code-review`). Le reviewer n'a aucun biais. Diff CI/agents/skills ou > 400 lignes : push et `gh pr create` bloqués par hook sans @reviewer APPROVED sur le HEAD. Brief du reviewer = demande d'origine + diff + repo de référence, jamais « design déjà décidé » ni mes justifications : le périmètre doit rester attaquable.
 - **Toujours un moyen de vérifier** : chaque tâche se termine par un check exécutable (test, build, diff). Avant de déclarer une tâche non-triviale terminée : skill `verify` — preuve exécutée, pas juste "les tests passent". Transforme la demande en critère vérifiable avant de coder :
   - "fix the bug" → "écris un test qui reproduit le bug, vérifie qu'il échoue sans le fix, puis fais-le passer"
   - "add validation" → "écris les tests pour les inputs invalides, puis fais-les passer"
@@ -111,13 +111,13 @@ Pour la recherche/lecture massive : built-in `Explore`. Pour la planification : 
 
 ## Skills & commands
 
-Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `create-verification-skill` (génère/maintient le `verify` d'un projet + feature map), `code-review`, `commit-messages`, `pr-desc`.
+Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `create-verification-skill` (génère/maintient le `verify` d'un projet + feature map), `review-standards` (standards lus par @reviewer, commentaires inline GitLab), `commit-messages`, `pr-desc`.
 Désactivées dans `settings.json` (`skillOverrides`, réactiver avant usage) : `brainstorming`, `code-quality`, `db-migration`, `release-notes`.
-Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/review`, `/runbook`, `/security-review`, `/tdd`.
+Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/runbook`, `/security-review`, `/tdd`.
 
 Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle (déterministe), un **subagent** isole le travail. Si je viole une règle de ce fichier de façon répétée → skill `retro` pour la convertir en règle ou en hook.
 
-- **Review = skill obligatoire** : toute demande de review (MR, PR, diff, "fais les commentaires", `/review`) → invoquer le skill `code-review` **avant** de reviewer. Jamais de review à la main sans le skill.
+- **Review = skill obligatoire** : jamais de review à la main. Demande de review (PR, diff, branche) → `/code-review` intégré, pas celui de `mattpocock-skills`. Commentaires inline sur une MR GitLab ou review aux standards d'équipe → `review-standards`. Avant push d'un diff à risque → @reviewer.
 
 ## Communication
 
