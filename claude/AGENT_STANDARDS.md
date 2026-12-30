@@ -17,11 +17,10 @@ Un agent ne dispatche pas d'autres agents : il termine par un rapport structuré
 |----------|--------|
 | Requirements flous | Question à l'utilisateur (jamais d'interprétation silencieuse) |
 | Décision technique / violation archi | @architect |
-| Bug non-trivial, test en échec inexpliqué | `/debug` |
+| Bug non-trivial, test en échec inexpliqué | `mattpocock-skills:diagnosing-bugs` |
 | Sécurité (auth/PII) | `/security-review` |
-| Coverage / tests | `/tdd` |
-| CI rouge | `/fix-ci` |
-| Incident récurrent sur un module | `/runbook <module>`, que `/debug` lit ensuite |
+| Coverage / tests | `mattpocock-skills:tdd` |
+| CI rouge | `gh run view --log-failed`, root cause, fix minimal |
 | Documentation | inline, dans le même PR que le changement |
 
 ## Niveaux de projet

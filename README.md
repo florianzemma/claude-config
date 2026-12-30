@@ -1,6 +1,6 @@
 # Claude Code Configuration
 
-Configuration personnelle de Claude Code : agents spécialisés, slash commands, skills, hooks de sécurité et standards enforced. Alignée sur les best practices officielles 2026 : CLAUDE.md court et prunable, main loop qui orchestre (pas d'agent zoo), hooks déterministes pour tout ce qui doit arriver à 100%, alias de modèles (jamais de snapshots datés).
+Configuration personnelle de Claude Code : agents spécialisés, skills, hooks de sécurité et standards enforced. Alignée sur les best practices officielles 2026 : CLAUDE.md court et prunable, main loop qui orchestre (pas d'agent zoo), hooks déterministes pour tout ce qui doit arriver à 100%, alias de modèles (jamais de snapshots datés).
 
 ## Installation
 
@@ -23,7 +23,6 @@ claude-config/
 │   │   ├── architect.md       #   validation archi, veto, read-only
 │   │   ├── fullstack-dev.md   #   implémentation TDD, isolé en worktree
 │   │   └── reviewer.md        #   review avant merge, read-only
-│   ├── commands/              # Slash commands
 │   ├── skills/                # Skills chargées on-demand
 │   ├── templates/             # ADR, PLAN, SCRATCHPAD
 │   ├── statusline-command.sh
@@ -36,7 +35,7 @@ claude-config/
 
 ## Qualité de la config
 
-`./check.sh` (exécuté en GitHub Action sur chaque push/PR) valide : JSON des settings, syntaxe bash de chaque hook, alias de modèles uniquement (jamais de snapshots datés), champs frontmatter valides, absence de marqueurs de conflit git, et que chaque agent/command/skill référencé dans CLAUDE.md existe réellement. Il lance aussi `test-hooks.py`, qui simule le JSON envoyé par Claude Code sur stdin et vérifie que chaque hook `PreToolUse` bloque/laisse passer réellement — un lint de syntaxe bash ne voit pas un hook qui lit une variable d'environnement inexistante et laisse tout passer silencieusement (bug réel déjà rencontré). Chaque catégorie de bug déjà rencontrée dans cette config a son check.
+`./check.sh` (exécuté en GitHub Action sur chaque push/PR) valide : JSON des settings, syntaxe bash de chaque hook, alias de modèles uniquement (jamais de snapshots datés), champs frontmatter valides, absence de marqueurs de conflit git, et que chaque agent, command, skill ou plugin référencé dans CLAUDE.md existe réellement. Il lance aussi `test-hooks.py`, qui simule le JSON envoyé par Claude Code sur stdin et vérifie que chaque hook `PreToolUse` bloque/laisse passer réellement — un lint de syntaxe bash ne voit pas un hook qui lit une variable d'environnement inexistante et laisse tout passer silencieusement (bug réel déjà rencontré). Chaque catégorie de bug déjà rencontrée dans cette config a son check.
 
 ## Philosophie d'orchestration
 
@@ -61,38 +60,26 @@ Règle de répartition : une **skill** enseigne le comment, un **hook** applique
 
 Pour la recherche/lecture massive : subagent built-in `Explore`.
 
-## Slash Commands
-
-| Commande | Rôle |
-|---|---|
-| `/commit` | Commit conventionnel depuis git diff (haiku) |
-| `/create-pr` | Branche + commit + PR via gh CLI |
-| `/plan` | Plan structuré dans PLAN.md avant d'implémenter |
-| `/review` | Review staff-engineer — délègue à la skill code-review |
-| `/security-review` | Audit OWASP Top 10 sur les changements (opus) |
-| `/tdd` | Cycle red → green → refactor strict |
-| `/debug` | Débogage systématique en 5 étapes |
-| `/fix-ci` | Diagnostique le dernier run CI en échec, fix ciblé |
-| `/fix-issue` | Résout une issue GitHub de bout en bout |
-| `/runbook <module>` | Runbook de troubleshooting condensé (opus) |
-| `/prime` | Re-prime le contexte après /clear |
-
-Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`) sont marquées `disable-model-invocation: true` : seul l'utilisateur peut les déclencher, jamais le modèle de sa propre initiative.
-
 ## Skills
 
 | Skill | Modèle | Usage |
 |---|---|---|
 | `verify` | — | **Auto-invoquée** avant de déclarer une tâche terminée : tests + typecheck + exercer le comportement réel, verdict avec preuves |
 | `create-verification-skill` | — | Génère ou maintient le skill `verify` propre à un projet (launch, doctor, drive, preuves, job CI équivalent, cleanup) et sa feature map ; validé par un run complet |
-| `retro` | — | **Auto-invoquée** en fin de tâche avec corrections : transforme chaque friction en règle CLAUDE.md ou hook (compounding engineering) |
-| `brainstorming` | opus | *Désactivée.* Design et spec avant d'implémenter |
-| `code-review` | opus | Revue staff-engineer + contexte Jira + commentaires inline GitLab |
-| `code-quality` | sonnet | *Désactivée.* Dette technique, patterns, seuils de complexité |
-| `db-migration` | — | *Désactivée* (plus d'auto-invocation). Schéma Prisma ou migration : expand/migrate/contract, zéro perte de données |
-| `commit-messages` | haiku | Conventions de messages git |
-| `pr-desc` | — | Description de PR depuis le diff de branche |
-| `release-notes` | haiku | *Désactivée.* Changelog depuis les commits conventionnels entre deux tags |
+| `review-standards` | opus | Standards de review lus par `@reviewer` + commentaires inline GitLab. Ne porte pas le nom `code-review`, pour ne pas masquer la version intégrée |
+| `db-migration` | — | Schéma Prisma ou migration : expand/migrate/contract, zéro perte de données |
+
+### Maintenu par d'autres
+
+Le repo ne garde que ce qui n'a pas d'équivalent maintenu. Le reste vient de Claude Code ou de plugins, versionnés dans `settings.json` (`enabledPlugins`).
+
+| Besoin | Outil |
+|---|---|
+| Review de bugs, sécurité, plan | `/code-review`, `/security-review`, `/plan` (intégrés) |
+| Debug, TDD, cadrage, rétro | `mattpocock-skills` : `diagnosing-bugs`, `tdd`, `grilling`, `retro` |
+| UI | `impeccable`, `unslop` |
+
+Une skill maison ne reprend pas un nom intégré : elle le masquerait. Exception voulue : `verify`, que Claude Code demande alors de lancer avant chaque commit.
 
 ## Hooks
 
@@ -110,7 +97,7 @@ Définis dans `settings.json`, exécutés par le harness — déterministes, con
 
 ## Modèles
 
-Aucun modèle pinné dans `settings.json` — le modèle principal se choisit via `/model` et n'est pas versionné. Agents, commands et skills utilisent des **alias** (`opus`, `sonnet`, `haiku`) qui suivent automatiquement les dernières versions.
+Aucun modèle pinné dans `settings.json` — le modèle principal se choisit via `/model` et n'est pas versionné. Agents et skills utilisent des **alias** (`opus`, `sonnet`, `haiku`) qui suivent automatiquement les dernières versions.
 
 ## Standards enforced
 

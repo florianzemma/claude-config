@@ -1,6 +1,6 @@
 ---
-name: code-review
-description: Apply team code review standards when reviewing PRs or suggesting improvements. Use when reviewing code, discussing best practices, or providing feedback on implementation.
+name: review-standards
+description: Team review standards applied by the @reviewer agent (severities, Standards and Spec axes, blocking criteria), plus the procedure to post inline comments on a GitLab MR. Use for GitLab MR comments or when the user asks for a review against the team standards. For a plain bug review, use code-review.
 model: opus
 ---
 
@@ -156,7 +156,7 @@ Règle : si ta conclusion contredit une observation directe (l'app, le code lu, 
 
 ## Posting Inline Comments on GitLab MRs
 
-When the user asks to post review comments directly on a GitLab MR (`/code-review --comment` or "fait les commentaires sur la MR"), use this method.
+When the user asks to post review comments directly on a GitLab MR ("fait les commentaires sur la MR"), use this method.
 
 ### 1. Get MR metadata
 

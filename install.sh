@@ -44,11 +44,19 @@ link_versioned_skills() {
   done
 }
 
+prune_commands_link() {
+  local commands_link="$TARGET/commands"
+  if [ -L "$commands_link" ] && [ ! -e "$commands_link" ] && [ "$(readlink "$commands_link")" = "$REPO_DIR/commands" ]; then
+    rm "$commands_link"
+    echo "pruned: $commands_link (commands retirées du repo)"
+  fi
+}
+
 link CLAUDE.md
 link AGENT_STANDARDS.md
 link agents
-link commands
 link_versioned_skills
+prune_commands_link
 link templates
 link statusline-command.sh
 
