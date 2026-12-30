@@ -173,5 +173,18 @@
   "attribution": {
     "commit": ""
   },
-  "outputStyle": "Concise"
+  "outputStyle": "Concise",
+  "enabledPlugins": {
+    "impeccable@impeccable": true,
+    "mattpocock-skills@claude-plugins-official": true,
+    "unslop@heydamir": true
+  },
+  "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": { "source": "github", "repo": "pbakaus/impeccable" }
+    },
+    "heydamir": {
+      "source": { "source": "github", "repo": "heydamir/unslop" }
+    }
+  }
 }

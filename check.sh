@@ -61,7 +61,12 @@ for s in $(grep -oE '`(verify|retro|create-verification-skill|brainstorming|code
   [ -d "claude/skills/$s" ] || err "skill $s listée dans CLAUDE.md mais claude/skills/$s/ absent"
 done
 
-# 10. les hooks bloquent réellement (comportement, pas syntaxe)
+# 10. chaque plugin référencé (`plugin:skill`) est activé dans settings.json
+for p in $(grep -rhoE '`/?[a-z][a-z-]+:[a-z][a-z-]+`' claude/CLAUDE.md claude/AGENT_STANDARDS.md claude/agents | grep -v 'file:line' | tr -d '\`/' | cut -d: -f1 | sort -u); do
+  grep -qE "\"$p@[a-z-]+\": true" claude/settings.json || err "plugin $p référencé mais non activé dans claude/settings.json"
+done
+
+# 11. les hooks bloquent réellement (comportement, pas syntaxe)
 python3 test-hooks.py || err "hooks : comportement de blocage cassé (voir test-hooks.py)"
 
 if [ "$FAIL" = "0" ]; then
