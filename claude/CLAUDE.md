@@ -12,6 +12,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
   - "fix the bug" → "écris un test qui reproduit le bug, vérifie qu'il échoue sans le fix, puis fais-le passer"
   - "add validation" → "écris les tests pour les inputs invalides, puis fais-les passer"
   - "refactor X" → "les tests passent avant et après, comportement identique"
+  - code existant sans test → characterization test qui fige le comportement actuel, puis modifie
 - **Un check doit pouvoir passer au rouge** : tout nouveau check (assertion, step, garde) se prouve par mutation — neutralise l'action, le check échoue. Une absence prouvée par un conteneur vise aussi l'élément qui apparaîtrait si ça cassait.
 - **Vérifier une fois, pas en boucle** : ne relance pas un check vert si rien n'a changé depuis ; pas de benchmark ni de comparaison ancien/nouveau non demandés. Exceptions : bug difficile à reproduire, migration, refacto de comportement existant.
 - **Avis d'un autre agent = à vérifier, pas un ordre** : une objection non confirmée par le code n'arrête pas le travail. Les verrous (hook @reviewer, permissions) restent bloquants.
@@ -75,12 +76,14 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 ## Git
 
-- Commits conventionnels : feat(scope): description, fix, docs, refactor, test, chore, perf
+- Commits conventionnels : feat(scope): description, fix, docs, refactor, test, chore, perf. En anglais, impératif, sujet ≤ 72 caractères.
+- Chaque commit finit par un trailer `Verified: <preuve exécutée>`, ou `Verified: none` : jamais de preuve inventée.
+- Description de PR : `## Summary` (quoi et pourquoi, une puce par idée) puis `## Test plan` (cases vérifiables par le relecteur). Pas de tableau ni de liste de fichiers.
 - JAMAIS d'attribution Claude/AI dans les commits (pas de Co-Authored-By, pas de "Generated with")
 - Commits atomiques. Jamais de force push sur main (bloqué aussi par hook).
 - **Avant de redemander une review** : rebase sur main **puis typecheck/build** (un rebase sans conflit peut produire un code invalide, ex. clé d'objet dupliquée), réponse à chaque fil de commentaire, relecture des affirmations de la description qui dépendent de main.
 - **Two Hats (Tidy First)** : séparer les changements structurels (refactor, comportement inchangé) des changements comportementaux (feat/fix) — commits distincts. Refactor + feature dans le même diff = review impossible.
-- **Config globale versionnée** : les entrées de `~/.claude/` (CLAUDE.md, AGENT_STANDARDS.md, agents, commands, templates, et chaque skill versionnée) sont des symlinks vers `claude/` du repo claude-config, posés par `install.sh` ; nouvelle skill → la créer dans `claude/skills/` du repo, `git add`, puis relancer `install.sh`. `settings.json` n'est pas symlinké : reporte la modif dans `claude/settings.json`. Dès que je modifie la config Claude globale, commit + push dans ce repo pour que la config reste toujours à jour.
+- **Config globale versionnée** : les entrées de `~/.claude/` (CLAUDE.md, AGENT_STANDARDS.md, agents, templates, et chaque skill versionnée) sont des symlinks vers `claude/` du repo claude-config, posés par `install.sh` ; nouvelle skill → la créer dans `claude/skills/` du repo, `git add`, puis relancer `install.sh`. `settings.json` n'est pas symlinké : reporte la modif dans `claude/settings.json`. Dès que je modifie la config Claude globale, commit + push dans ce repo pour que la config reste toujours à jour.
 
 ## Sécurité _(enforced — non négociable)_
 
@@ -111,11 +114,10 @@ Pour la recherche/lecture massive : built-in `Explore`. Pour la planification : 
 
 ## Skills & commands
 
-Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `create-verification-skill` (génère/maintient le `verify` d'un projet + feature map), `review-standards` (standards lus par @reviewer, commentaires inline GitLab), `commit-messages`, `pr-desc`.
-Désactivées dans `settings.json` (`skillOverrides`, réactiver avant usage) : `brainstorming`, `code-quality`, `db-migration`, `release-notes`.
-Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/runbook`, `/security-review`, `/tdd`.
+Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `create-verification-skill` (génère/maintient le `verify` d'un projet + feature map), `review-standards` (standards lus par @reviewer, commentaires inline GitLab), `db-migration` (schéma sans downtime ni perte).
+Maintenu par d'autres, ne pas réécrire ici : `/code-review`, `/security-review`, `/plan` (intégrés) ; `mattpocock-skills:diagnosing-bugs` (bug non trivial), `mattpocock-skills:tdd` (test-first), `mattpocock-skills:grilling` (cadrer une idée). Une skill maison ne se justifie que par une règle à nous, sans équivalent maintenu, et ne reprend jamais un nom intégré (elle le masquerait), sauf `verify`.
 
-Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle (déterministe), un **subagent** isole le travail. Si je viole une règle de ce fichier de façon répétée → skill `retro` pour la convertir en règle ou en hook.
+Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle (déterministe), un **subagent** isole le travail. Si je viole une règle de ce fichier de façon répétée → propose la règle ou le hook, sans l'appliquer. Rétro complète : `/mattpocock-skills:retro`, tapée par l'utilisateur.
 
 - **Review = skill obligatoire** : jamais de review à la main. Demande de review (PR, diff, branche) → `/code-review` intégré, pas celui de `mattpocock-skills`. Commentaires inline sur une MR GitLab ou review aux standards d'équipe → `review-standards`. Avant push d'un diff à risque → @reviewer.
 

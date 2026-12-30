@@ -38,4 +38,4 @@ Non vérifié : [ce qui n'a pas pu être exercé et pourquoi — ou "rien"]
 - Environnement insuffisant pour exercer le changement → verdict PARTIEL explicite. Un PARTIEL honnête vaut mieux qu'un PASS menteur.
 - Ne modifie pas le code pendant la vérification. Si ça échoue : rapporte d'abord, corrige ensuite, puis re-vérifie.
 - Ne modifie jamais un test ou un check pour le faire passer : le check juge le changement, le changement ne réécrit pas son juge.
-- La ligne `Critère` + `Preuves` alimente le trailer `Verified:` du commit (cf. skill `commit-messages`).
+- La ligne `Critère` + `Preuves` alimente le trailer `Verified:` du commit (cf. `~/.claude/CLAUDE.md` § Git).

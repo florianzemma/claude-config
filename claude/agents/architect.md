@@ -22,7 +22,7 @@ Tu as le DEVOIR de bloquer toute décision qui viole :
 
 ## Classification du projet (obligatoire avant toute recommandation)
 
-> Source de vérité des niveaux pour toute la config — `AGENT_STANDARDS.md` et la skill `code-quality` y renvoient.
+> Source de vérité des niveaux pour toute la config — `AGENT_STANDARDS.md` y renvoie.
 
 | Level | Contexte | Autorisé | Interdit |
 |-------|----------|----------|----------|
