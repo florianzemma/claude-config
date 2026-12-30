@@ -168,8 +168,7 @@
     "code-quality": "off",
     "brainstorming": "off",
     "db-migration": "off",
-    "release-notes": "off",
-    "refinement": "off"
+    "release-notes": "off"
   },
   "attribution": {
     "commit": ""

@@ -111,8 +111,8 @@ Pour la recherche/lecture massive : built-in `Explore`. Pour la planification : 
 ## Skills & commands
 
 Chargées on-demand. Skills : `verify` (preuve avant "terminé"), `retro` (corrections → règles, en fin de tâche), `create-verification-skill` (génère/maintient le `verify` d'un projet + feature map), `code-review`, `commit-messages`, `pr-desc`.
-Désactivées dans `settings.json` (`skillOverrides`, réactiver avant usage) : `brainstorming`, `code-quality`, `db-migration`, `release-notes`, `refinement`.
-Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/review`, `/runbook`, `/security-review`, `/tdd`, `/worklog-jira`.
+Désactivées dans `settings.json` (`skillOverrides`, réactiver avant usage) : `brainstorming`, `code-quality`, `db-migration`, `release-notes`.
+Commands : `/commit`, `/create-pr`, `/debug`, `/fix-ci`, `/fix-issue`, `/plan`, `/prime`, `/review`, `/runbook`, `/security-review`, `/tdd`.
 
 Règle de répartition : une **skill** enseigne le comment, un **hook** applique la règle (déterministe), un **subagent** isole le travail. Si je viole une règle de ce fichier de façon répétée → skill `retro` pour la convertir en règle ou en hook.
 
