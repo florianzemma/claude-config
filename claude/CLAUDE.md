@@ -5,14 +5,16 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 ## Workflow
 
 - **Plan mode** (shift+tab) quand l'approche est incertaine ou que la tâche touche 3+ fichiers. Si le diff se décrit en une phrase, implémente directement. Écris le plan et l'état dans PLAN.md (survit aux compactions).
-- **Décompose** : phases de 5-10 min max, chacune testable indépendamment. Format : `1. [étape] → verify: [check]`.
-- **Subagents pour la recherche** : investigation ou lecture massive → subagent (Explore, `model: "sonnet"`) ; le contexte principal reste propre pour l'implémentation.
+- **Tâche longue** : donne le résultat attendu, les contraintes et le check qui prouve la fin ; le chemin reste ouvert. Ne découpe en phases que si l'ordre compte (migration, release) ou si je dois valider entre deux.
+- **Subagents pour la recherche** : seulement quand la lecture noierait le contexte principal (dizaines de fichiers, logs) → Explore, `model: "sonnet"`. Quelques fichiers se lisent directement.
 - **Session A / Session B** : implémente dans une session, review dans une session fraîche (`@reviewer` ou `/review`). Le reviewer n'a aucun biais. Diff CI/agents/skills ou > 400 lignes : push et `gh pr create` bloqués par hook sans @reviewer APPROVED sur le HEAD. Brief du reviewer = demande d'origine + diff + repo de référence, jamais « design déjà décidé » ni mes justifications : le périmètre doit rester attaquable.
 - **Toujours un moyen de vérifier** : chaque tâche se termine par un check exécutable (test, build, diff). Avant de déclarer une tâche non-triviale terminée : skill `verify` — preuve exécutée, pas juste "les tests passent". Transforme la demande en critère vérifiable avant de coder :
   - "fix the bug" → "écris un test qui reproduit le bug, vérifie qu'il échoue sans le fix, puis fais-le passer"
   - "add validation" → "écris les tests pour les inputs invalides, puis fais-les passer"
   - "refactor X" → "les tests passent avant et après, comportement identique"
 - **Un check doit pouvoir passer au rouge** : tout nouveau check (assertion, step, garde) se prouve par mutation — neutralise l'action, le check échoue. Une absence prouvée par un conteneur vise aussi l'élément qui apparaîtrait si ça cassait.
+- **Vérifier une fois, pas en boucle** : ne relance pas un check vert si rien n'a changé depuis ; pas de benchmark ni de comparaison ancien/nouveau non demandés. Exceptions : bug difficile à reproduire, migration, refacto de comportement existant.
+- **Avis d'un autre agent = à vérifier, pas un ordre** : une objection non confirmée par le code n'arrête pas le travail. Les verrous (hook @reviewer, permissions) restent bloquants.
 - **Effort (`/effort`)** : low pour les échanges rapides dans la boucle · medium par défaut · high quand la vérification compte ou qu'il y a des edge cases cachés (sécurité, bug brownfield, review deep). Une boucle type : implémenter en medium, vérifier en high.
 - **Test flaky** : jamais de skip, de `sleep` ni de relance jusqu'au vert — un test flaky apprend à relancer au lieu de corriger. Trouve la root cause ; à défaut, supprime le test et écris pourquoi (commit ou issue).
 
@@ -29,8 +31,7 @@ Chaque règle ici doit empêcher une erreur réelle. Pruning test à chaque revu
 
 ## Gestion du contexte
 
-- /compact manuellement à ~50% du contexte, jamais après.
-- Lors du compact : TOUJOURS préserver la liste des fichiers modifiés, le statut des tests, et le plan en cours.
+- Lors du compact : préserver la liste des fichiers modifiés, le statut des tests, et le plan en cours.
 - /clear entre deux tâches distinctes. Une conversation = une feature.
 - Après 2 corrections ratées sur le même point : /rewind vers le checkpoint et reformule — corriger dans un contexte pollué marche rarement.
 
