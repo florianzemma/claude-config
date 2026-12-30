@@ -76,9 +76,8 @@ Pour la recherche/lecture massive : subagent built-in `Explore`.
 | `/fix-issue` | Résout une issue GitHub de bout en bout |
 | `/runbook <module>` | Runbook de troubleshooting condensé (opus) |
 | `/prime` | Re-prime le contexte après /clear |
-| `/worklog-jira` | Worklogs Jira du jour depuis les commits (invocation manuelle uniquement) |
 
-Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, `/worklog-jira`, skill `refinement`) sont marquées `disable-model-invocation: true` : seul l'utilisateur peut les déclencher, jamais le modèle de sa propre initiative.
+Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`) sont marquées `disable-model-invocation: true` : seul l'utilisateur peut les déclencher, jamais le modèle de sa propre initiative.
 
 ## Skills
 
@@ -94,7 +93,6 @@ Les commands à effets de bord externes (`/commit`, `/create-pr`, `/fix-issue`, 
 | `commit-messages` | haiku | Conventions de messages git |
 | `pr-desc` | — | Description de PR depuis le diff de branche |
 | `release-notes` | haiku | *Désactivée.* Changelog depuis les commits conventionnels entre deux tags |
-| `refinement` | — | *Désactivée.* Refinement technique Jira (board PI Planning) — invocation manuelle uniquement |
 
 ## Hooks
 
